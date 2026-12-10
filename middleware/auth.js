@@ -34,6 +34,8 @@ const isGuest = (req, res, next) => {
 
 let bannerCache = { value: null, expiresAt: 0 };
 const BANNER_CACHE_TTL_MS = 30 * 1000;
+const unreadCache = new Map();
+const UNREAD_CACHE_TTL_MS = 15 * 1000;
 
 const getAnnouncementBanner = async () => {
     const now = Date.now();
@@ -48,6 +50,18 @@ const getAnnouncementBanner = async () => {
     return value;
 };
 
+const getCachedUnreadCount = async (userId) => {
+    const key = String(userId);
+    const now = Date.now();
+    const cached = unreadCache.get(key);
+    if (cached && now < cached.expiresAt) {
+        return cached.count;
+    }
+    const count = await Notification.countDocuments({ user: userId, isRead: false });
+    unreadCache.set(key, { count, expiresAt: now + UNREAD_CACHE_TTL_MS });
+    return count;
+};
+
 const attachUser = async (req, res, next) => {
     res.locals.user = req.session ? req.session.user || null : null;
     res.locals.success_msg = req.flash('success_msg');
@@ -58,11 +72,14 @@ const attachUser = async (req, res, next) => {
     res.locals.currentPath = req.path;
     res.locals.demoMode = String(process.env.DEMO_MODE || '').trim().toLowerCase() === 'true';
 
+    // Skip DB queries for non-GET requests, API routes, and binary file routes
+    if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path.startsWith('/files/')) {
+        return next();
+    }
+
     try {
         const [unreadCount, siteBanner] = await Promise.all([
-            res.locals.user
-                ? Notification.countDocuments({ user: res.locals.user._id, isRead: false })
-                : Promise.resolve(0),
+            res.locals.user ? getCachedUnreadCount(res.locals.user._id) : Promise.resolve(0),
             getAnnouncementBanner()
         ]);
         res.locals.unreadCount = unreadCount;

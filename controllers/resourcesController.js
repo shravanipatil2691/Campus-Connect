@@ -24,14 +24,17 @@ exports.getResources = async (req, res) => {
         if (sort === 'most_downloaded') sortOption = { downloads: -1, createdAt: -1 };
 
         const limit = 12;
-        const totalItems = await Resource.countDocuments(query);
-        const pagination = getPagination(page, limit, totalItems);
-
-        const resources = await Resource.find(query)
-            .sort(sortOption)
-            .skip(pagination.skip)
-            .limit(limit)
-            .populate('uploadedBy', 'name department');
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const [totalItems, resources] = await Promise.all([
+            Resource.countDocuments(query),
+            Resource.find(query)
+                .sort(sortOption)
+                .skip((pageNum - 1) * limit)
+                .limit(limit)
+                .populate('uploadedBy', 'name department')
+                .lean()
+        ]);
+        const pagination = getPagination(pageNum, limit, totalItems);
 
         res.render('resources/index', {
             title: 'Study Hub & Resources - Campus Connect',

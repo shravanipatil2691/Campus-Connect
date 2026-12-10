@@ -31,7 +31,17 @@ async function seedDemoUsers() {
         throw new Error('ADMIN_EMAIL must be different from the demo student email');
     }
 
-    for (const account of accounts) {
+    if (process.env.FORCE_DEMO_RESET !== 'true') {
+        const existing = await User.find(
+            { email: { $in: accounts.map((a) => a.email) } },
+            'email'
+        ).lean();
+        if (existing.length === accounts.length) {
+            return;
+        }
+    }
+
+    await Promise.all(accounts.map(async (account) => {
         const { password: plainPassword, ...profile } = account;
         const password = await bcrypt.hash(plainPassword, 10);
         const result = await User.updateOne(
@@ -40,7 +50,7 @@ async function seedDemoUsers() {
             { upsert: true }
         );
         console.log(result.upsertedCount ? `Created demo account: ${profile.email}` : `Updated demo account: ${profile.email}`);
-    }
+    }));
 }
 
 if (require.main === module) {

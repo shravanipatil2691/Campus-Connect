@@ -7,10 +7,13 @@ const { uploadBufferToGridFS } = require('../utils/gridfs');
 
 exports.getProfile = async (req, res) => {
     try {
-        const user = await User.findById(req.session.user._id).populate('bookmarks.item');
-        const myPosts = await Post.find({ author: user._id }).sort({ createdAt: -1 });
-        const myUploads = await Resource.find({ uploadedBy: user._id }).sort({ createdAt: -1 });
-        const myRSVPs = await Event.find({ attendees: user._id }).sort({ date: 1 });
+        const userId = req.session.user._id;
+        const [user, myPosts, myUploads, myRSVPs] = await Promise.all([
+            User.findById(userId).populate('bookmarks.item').lean(),
+            Post.find({ author: userId }).sort({ createdAt: -1 }).lean(),
+            Resource.find({ uploadedBy: userId }).sort({ createdAt: -1 }).lean(),
+            Event.find({ attendees: userId }).sort({ date: 1 }).lean()
+        ]);
 
         res.render('profile/index', {
             title: 'My Profile - Campus Connect',

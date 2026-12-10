@@ -78,7 +78,8 @@ app.use(methodOverride('_method'));
 // Static assets are served from public/ by Vercel.
 // Keep express.static for local development.
 app.use(express.static(
-    path.join(__dirname, 'public')
+    path.join(__dirname, 'public'),
+    { maxAge: process.env.NODE_ENV === 'production' ? '1d' : 0 }
 ));
 
 // EJS View Engine
@@ -122,7 +123,8 @@ app.use(async (req, res, next) => {
             const store = MongoStore.create({
                 client: mongoose.connection.getClient(),
                 dbName: mongoose.connection.db.databaseName,
-                collectionName: 'sessions'
+                collectionName: 'sessions',
+                touchAfter: 24 * 3600
             });
 
             store.on('error', (error) => {

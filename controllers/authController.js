@@ -16,7 +16,9 @@ exports.postLogin = async (req, res) => {
 
     const { email, password, remember } = req.body;
     try {
-        const user = await User.findOne({ email: email.toLowerCase() });
+        const user = await User.findOne({ email: email.toLowerCase() })
+            .select('name email password role course department avatar isActive')
+            .lean();
         if (!user) {
             req.flash('error_msg', 'Invalid credentials.');
             return res.redirect('/auth/login');
@@ -32,9 +34,6 @@ exports.postLogin = async (req, res) => {
             req.flash('error_msg', 'Invalid credentials.');
             return res.redirect('/auth/login');
         }
-
-        user.lastLogin = new Date();
-        await user.save();
 
         req.session.user = {
             _id: user._id.toString(),
@@ -54,6 +53,9 @@ exports.postLogin = async (req, res) => {
         req.flash('success_msg', `Welcome back, ${user.name}!`);
         const redirectUrl = req.session.returnTo || (user.role === 'admin' ? '/admin' : '/dashboard');
         delete req.session.returnTo;
+
+        // Update lastLogin in parallel with saving session
+        User.updateOne({ _id: user._id }, { $set: { lastLogin: new Date() } }).catch(() => {});
 
         req.session.save((err) => {
             if (err) {

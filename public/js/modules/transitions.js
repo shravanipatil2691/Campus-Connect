@@ -34,4 +34,27 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('pageshow', () => {
         finishProgressBar();
     });
+
+    // Prefetch internal navigation tabs on hover/touchstart for faster perceived navigation
+    const prefetched = new Set();
+    const prefetchLink = (link) => {
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || !href.startsWith('/') || href.startsWith('/auth/logout') || prefetched.has(href)) return;
+        prefetched.add(href);
+        const tag = document.createElement('link');
+        tag.rel = 'prefetch';
+        tag.href = href;
+        document.head.appendChild(tag);
+    };
+
+    document.addEventListener('pointerenter', (e) => {
+        const link = e.target && e.target.closest ? e.target.closest('a.nav-link-aurora, a.bottom-nav-item, a.sidebar-link') : null;
+        if (link) prefetchLink(link);
+    }, true);
+
+    document.addEventListener('touchstart', (e) => {
+        const link = e.target && e.target.closest ? e.target.closest('a.nav-link-aurora, a.bottom-nav-item, a.sidebar-link') : null;
+        if (link) prefetchLink(link);
+    }, { passive: true });
 });

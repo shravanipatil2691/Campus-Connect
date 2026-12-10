@@ -20,15 +20,18 @@ exports.getFeed = async (req, res) => {
         if (sort === 'popular') sortOption = { commentCount: -1, 'likes.length': -1 };
 
         const limit = 10;
-        const totalItems = await Post.countDocuments(query);
-        const pagination = getPagination(page, limit, totalItems);
-
-        const posts = await Post.find(query)
-            .sort(sortOption)
-            .skip(pagination.skip)
-            .limit(limit)
-            .populate('author', 'name department avatar')
-            .populate('group', 'name');
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const [totalItems, posts] = await Promise.all([
+            Post.countDocuments(query),
+            Post.find(query)
+                .sort(sortOption)
+                .skip((pageNum - 1) * limit)
+                .limit(limit)
+                .populate('author', 'name department avatar')
+                .populate('group', 'name')
+                .lean()
+        ]);
+        const pagination = getPagination(pageNum, limit, totalItems);
 
         res.render('community/index', {
             title: 'Community Feed - Campus Connect',

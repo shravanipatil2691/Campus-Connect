@@ -26,7 +26,8 @@ exports.getEvents = async (req, res) => {
 
         const events = await Event.find(query)
             .sort({ date: tab === 'upcoming' ? 1 : -1 })
-            .populate('author', 'name');
+            .populate('author', 'name')
+            .lean();
 
         res.render('events/index', {
             title: 'Campus Events - Campus Connect',

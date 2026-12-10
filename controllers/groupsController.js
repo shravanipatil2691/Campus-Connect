@@ -6,7 +6,8 @@ exports.getGroups = async (req, res) => {
         const groups = await Group.find()
             .sort({ createdAt: -1 })
             .populate('createdBy', 'name')
-            .populate('members', 'name avatar');
+            .populate('members', 'name avatar')
+            .lean();
 
         res.render('groups/index', {
             title: 'Study Groups - Campus Connect',
