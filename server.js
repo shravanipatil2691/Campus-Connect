@@ -1,18 +1,28 @@
+
 require('dotenv').config();
+
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
-const MongoStore = require('connect-mongo').default;
+const { MongoStore } = require('connect-mongo');
 const expressLayouts = require('express-ejs-layouts');
 const helmet = require('helmet');
 const methodOverride = require('method-override');
 const flash = require('connect-flash');
 const morgan = require('morgan');
 const compression = require('compression');
+const mongoose = require('mongoose');
 
 const connectDB = require('./config/db');
-const { attachUser } = require('./middleware/auth');
-const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+
+const {
+    attachUser
+} = require('./middleware/auth');
+
+const {
+    notFoundHandler,
+    errorHandler
+} = require('./middleware/errorHandler');
 
 // Route imports
 const mainRoutes = require('./routes/main');
@@ -30,10 +40,6 @@ const apiRoutes = require('./routes/api');
 const adminRoutes = require('./routes/admin');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-
-// Database Connection
-connectDB();
 
 // Register Mongoose Models
 require('./models/User');
@@ -49,34 +55,82 @@ require('./models/ContactMessage');
 require('./models/SiteSetting');
 require('./models/ActivityLog');
 
+// Vercel runs behind a proxy
+app.set('trust proxy', 1);
+
 // Core Middleware
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(helmet({
+    contentSecurityPolicy: false
+}));
+
 app.use(compression());
 app.use(morgan('dev'));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(methodOverride('_method'));
-app.use(express.static(path.join(__dirname, 'public')));
 
-// EJS View Engine Setup
+app.use(express.json());
+app.use(express.urlencoded({
+    extended: true
+}));
+
+app.use(methodOverride('_method'));
+
+// Static assets are served from public/ by Vercel.
+// Keep express.static for local development.
+app.use(express.static(
+    path.join(__dirname, 'public')
+));
+
+// EJS View Engine
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+
 app.use(expressLayouts);
 app.set('layout', 'partials/layout');
 
-// Session Configuration
-app.use(session({
-    secret: process.env.SESSION_SECRET || 'super_secret_campus_connect_key',
-    resave: false,
-    saveUninitialized: true,
-    store: MongoStore.create({ mongoUrl: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/campus_connect' }),
-    cookie: { maxAge: 1000 * 60 * 60 * 24 * 7 } // 7 days
-}));
+// Session middleware is initialized after MongoDB
+// connects, reusing Mongoose's MongoDB client.
+let sessionMiddleware = null;
 
-// Flash messages
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+
+        if (!sessionMiddleware) {
+            const store = MongoStore.create({
+                client: mongoose.connection.getClient(),
+                dbName: mongoose.connection.db.databaseName,
+                collectionName: 'sessions'
+            });
+
+            store.on('error', (error) => {
+                console.error('Session store error:', error.message);
+            });
+
+            sessionMiddleware = session({
+                secret: process.env.SESSION_SECRET,
+                resave: false,
+                saveUninitialized: false,
+                store,
+                cookie: {
+                    maxAge: 1000 * 60 * 60 * 24 * 7,
+                    httpOnly: true,
+                    secure: process.env.NODE_ENV === 'production',
+                    sameSite: 'lax'
+                }
+            });
+        }
+
+        return sessionMiddleware(req, res, next);
+
+    } catch (error) {
+        console.error('Application initialization error:', error);
+        return next(error);
+    }
+});
+
+// Flash Messages
 app.use(flash());
 
-// Attach Global User & App Variables Middleware
+// Attach Global User & App Variables
 app.use(attachUser);
 
 // Mount Application Routes
@@ -94,12 +148,20 @@ app.use('/search', searchRoutes);
 app.use('/api', apiRoutes);
 app.use('/admin', adminRoutes);
 
-// Error Handling Middlewares
+// Error Handling
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-    console.log(`\n==================================================`);
-    console.log(` Campus Connect Server running on http://localhost:${PORT}`);
-    console.log(`==================================================\n`);
-});
+// Export Express app for Vercel
+module.exports = app;
+
+// Start normal HTTP server for local development
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+
+    app.listen(PORT, () => {
+        console.log(
+            `Campus Connect running at http://localhost:${PORT}`
+        );
+    });
+}
