@@ -39,6 +39,7 @@ const attachUser = async (req, res, next) => {
     res.locals.error = req.flash('error');
     res.locals.unreadCount = 0;
     res.locals.siteBanner = null;
+    res.locals.demoMode = String(process.env.DEMO_MODE || '').trim().toLowerCase() === 'true';
 
     try {
         if (res.locals.user) {

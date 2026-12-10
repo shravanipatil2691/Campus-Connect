@@ -42,5 +42,27 @@
         <div class="text-center mt-2 small text-secondary-custom">
             Don't have an account? <a href="/auth/signup" class="text-primary fw-bold text-decoration-none ms-1">Create Account</a>
         </div>
+
+        <% if (typeof demoMode !== 'undefined' && demoMode) { %>
+            <div class="mt-4 pt-3 border-top border-hairline">
+                <p class="small text-secondary-custom text-center mb-2 fw-semibold">Demo Quick Sign-In</p>
+                <div class="d-grid gap-2 d-sm-flex">
+                    <button type="button" class="btn btn-outline-primary btn-sm flex-fill demo-fill-btn" data-email="alex@campusconnect.edu" data-password="password123">
+                        <i class="bi bi-mortarboard me-1"></i> Student Demo
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm flex-fill demo-fill-btn" data-email="<%= process.env.ADMIN_EMAIL || 'admin@campusconnect.edu' %>" data-password="<%= process.env.ADMIN_PASSWORD || 'adminpassword123' %>">
+                        <i class="bi bi-shield-lock me-1"></i> Admin Demo
+                    </button>
+                </div>
+            </div>
+            <script>
+                document.querySelectorAll('.demo-fill-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.getElementById('floatingEmail').value = btn.getAttribute('data-email');
+                        document.getElementById('floatingPassword').value = btn.getAttribute('data-password');
+                    });
+                });
+            </script>
+        <% } %>
     </div>
 </div>

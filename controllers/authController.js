@@ -56,7 +56,11 @@ exports.postLogin = async (req, res) => {
         delete req.session.returnTo;
 
         req.session.save((err) => {
-            if (err) console.error('Session save error:', err);
+            if (err) {
+                console.error('Session save error:', err);
+                req.flash('error_msg', 'Could not persist your session. Please try again.');
+                return res.redirect('/auth/login');
+            }
             res.redirect(redirectUrl);
         });
     } catch (err) {

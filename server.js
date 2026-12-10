@@ -92,11 +92,13 @@ app.set('layout', 'partials/layout');
 let sessionMiddleware = null;
 let demoSeedPromise = null;
 
+const isDemoMode = () => String(process.env.DEMO_MODE || '').trim().toLowerCase() === 'true';
+
 app.use(async (req, res, next) => {
     try {
         await connectDB();
 
-        if (process.env.DEMO_MODE === 'true') {
+        if (isDemoMode()) {
             if (!demoSeedPromise) {
                 demoSeedPromise = seedDemoUsers().catch((error) => {
                     demoSeedPromise = null;
@@ -107,6 +109,12 @@ app.use(async (req, res, next) => {
         }
 
         if (!sessionMiddleware) {
+            if (!process.env.SESSION_SECRET) {
+                const err = new Error('SESSION_SECRET environment variable is missing');
+                err.statusCode = 500;
+                throw err;
+            }
+
             const store = MongoStore.create({
                 client: mongoose.connection.getClient(),
                 dbName: mongoose.connection.db.databaseName,
@@ -135,7 +143,9 @@ app.use(async (req, res, next) => {
 
     } catch (error) {
         console.error('Application initialization error:', error);
-        error.statusCode = 503;
+        if (!error.statusCode) {
+            error.statusCode = 503;
+        }
         return next(error);
     }
 });
