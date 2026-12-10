@@ -258,13 +258,20 @@ document.addEventListener('DOMContentLoaded', () => {
             a.setAttribute('hx-boost', 'false');
         });
 
-        // Initialize Bootstrap tooltips on icon-only nav links
-        if (window.bootstrap && window.bootstrap.Tooltip) {
-            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-                if (!window.bootstrap.Tooltip.getInstance(el)) {
-                    new window.bootstrap.Tooltip(el);
-                }
-            });
+        // Initialize Bootstrap tooltips & dropdowns on every load / htmx swap
+        if (window.bootstrap) {
+            if (window.bootstrap.Tooltip) {
+                document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+                    if (!window.bootstrap.Tooltip.getInstance(el)) {
+                        new window.bootstrap.Tooltip(el);
+                    }
+                });
+            }
+            if (window.bootstrap.Dropdown) {
+                document.querySelectorAll('[data-bs-toggle="dropdown"]').forEach((el) => {
+                    window.bootstrap.Dropdown.getOrCreateInstance(el);
+                });
+            }
         }
 
         // Disable submit button & show spinner on POST forms
@@ -284,6 +291,31 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.initPage();
+
+    // Guaranteed dropdown toggle fallback (handles cases where Bootstrap delegation misses after swaps)
+    document.addEventListener('click', (e) => {
+        const toggle = e.target.closest('[data-bs-toggle="dropdown"]');
+        if (toggle) {
+            const parent = toggle.closest('.dropdown');
+            const menu = parent ? parent.querySelector('.dropdown-menu') : null;
+            if (!menu) return;
+            // Let Bootstrap handle if active; if menu state didn't change on next microtask, toggle it cleanly
+            const wasOpen = menu.classList.contains('show');
+            setTimeout(() => {
+                if (menu.classList.contains('show') === wasOpen) {
+                    document.querySelectorAll('.dropdown-menu.show').forEach((m) => {
+                        if (m !== menu) m.classList.remove('show');
+                    });
+                    menu.classList.toggle('show', !wasOpen);
+                    toggle.setAttribute('aria-expanded', String(!wasOpen));
+                }
+            }, 0);
+            return;
+        }
+        if (!e.target.closest('.dropdown')) {
+            document.querySelectorAll('.dropdown-menu.show').forEach((m) => m.classList.remove('show'));
+        }
+    });
 
     // 8. htmx Progress Bar, CSRF header, scroll reset, and re-init
     const progressBar = document.getElementById('pageProgressBar');

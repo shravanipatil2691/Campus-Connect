@@ -185,9 +185,17 @@
 .navbar-wrapper {
   position: sticky;
   top: 8px;
-  z-index: 1030;
+  z-index: 1050;
   padding: 0 12px;
   transition: transform 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+
+.navbar-glass .dropdown-menu {
+  z-index: 1060;
+}
+
+a, button, .btn {
+  touch-action: manipulation;
 }
 
 .navbar-glass {

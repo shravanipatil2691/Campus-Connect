@@ -96,7 +96,7 @@
 
                         <!-- Notification Dropdown Preview -->
                         <div class="dropdown">
-                            <button id="navbarBellBtn" class="btn btn-theme-toggle position-relative border-0" data-bs-toggle="dropdown" aria-label="Notifications">
+                            <button type="button" id="navbarBellBtn" class="btn btn-theme-toggle position-relative border-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
                                 <i id="navbarBellIcon" class="bi bi-bell"></i>
                                 <span id="navbarUnreadBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger <%= (typeof unreadCount !== 'undefined' && unreadCount > 0) ? '' : 'd-none' %>" style="font-size: 0.65rem; min-width: 18px;">
                                     <%= (typeof unreadCount !== 'undefined' && unreadCount > 9) ? '9+' : (typeof unreadCount !== 'undefined' ? unreadCount : 0) %>
@@ -117,7 +117,7 @@
 
                         <!-- User Profile Dropdown -->
                         <div class="dropdown ms-1">
-                            <button class="btn p-0 border-0" data-bs-toggle="dropdown" aria-label="User Profile">
+                            <button type="button" id="profileDropdownBtn" class="btn p-0 border-0 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="User Profile">
                                 <div class="avatar-pill">
                                     <%= user.name ? user.name.charAt(0).toUpperCase() : 'U' %>
                                 </div>
