@@ -1,19 +1,13 @@
-require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 const User = require('../models/User');
 
 async function seedDemoUsers() {
-    if (!process.env.MONGODB_URI) {
-        throw new Error('MONGODB_URI environment variable is missing');
-    }
-
-    await mongoose.connect(process.env.MONGODB_URI);
-
+    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@campusconnect.edu').toLowerCase();
     const accounts = [
         {
             name: 'System Administrator',
-            email: (process.env.ADMIN_EMAIL || 'admin@campusconnect.edu').toLowerCase(),
+            email: adminEmail,
             password: process.env.ADMIN_PASSWORD || 'adminpassword123',
             role: 'admin',
             department: 'Computer Science',
@@ -33,23 +27,44 @@ async function seedDemoUsers() {
         }
     ];
 
+    if (adminEmail === 'alex@campusconnect.edu') {
+        throw new Error('ADMIN_EMAIL must be different from the demo student email');
+    }
+
     for (const account of accounts) {
-        const password = await bcrypt.hash(account.password, 10);
-        const { email, ...profile } = account;
+        const { password: plainPassword, ...profile } = account;
+        const password = await bcrypt.hash(plainPassword, 10);
         const result = await User.updateOne(
-            { email },
-            { $setOnInsert: { ...profile, email, password, isActive: true } },
+            { email: profile.email },
+            { $set: { ...profile, password, isActive: true } },
             { upsert: true }
         );
-        console.log(result.upsertedCount ? `Created demo account: ${email}` : `Demo account already exists: ${email}`);
+        console.log(result.upsertedCount ? `Created demo account: ${profile.email}` : `Updated demo account: ${profile.email}`);
     }
 }
 
-seedDemoUsers()
-    .catch((error) => {
-        console.error('Demo user seeding failed:', error);
-        process.exitCode = 1;
-    })
-    .finally(async () => {
-        await mongoose.disconnect();
-    });
+if (require.main === module) {
+    require('dotenv').config();
+
+    const run = async () => {
+        if (!process.env.MONGODB_URI) {
+            throw new Error('MONGODB_URI environment variable is missing');
+        }
+
+        await mongoose.connect(process.env.MONGODB_URI);
+        await seedDemoUsers();
+    };
+
+    run()
+        .catch((error) => {
+            console.error('Demo user seeding failed:', error);
+            process.exitCode = 1;
+        })
+        .finally(async () => {
+            if (mongoose.connection.readyState !== 0) {
+                await mongoose.disconnect();
+            }
+        });
+}
+
+module.exports = seedDemoUsers;

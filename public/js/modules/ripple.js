@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
             circle.style.left = `${e.clientX - rect.left - radius}px`;
             circle.style.top = `${e.clientY - rect.top - radius}px`;
             circle.classList.add('ripple-effect');
+            circle.addEventListener('animationend', () => circle.remove(), { once: true });
 
             const existingRipple = this.querySelector('.ripple-effect');
             if (existingRipple) existingRipple.remove();

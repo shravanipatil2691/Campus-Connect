@@ -14,6 +14,7 @@ const compression = require('compression');
 const mongoose = require('mongoose');
 
 const connectDB = require('./config/db');
+const seedDemoUsers = require('./seed/demo-users');
 
 const {
     attachUser
@@ -89,10 +90,21 @@ app.set('layout', 'partials/layout');
 // Session middleware is initialized after MongoDB
 // connects, reusing Mongoose's MongoDB client.
 let sessionMiddleware = null;
+let demoSeedPromise = null;
 
 app.use(async (req, res, next) => {
     try {
         await connectDB();
+
+        if (process.env.DEMO_MODE === 'true') {
+            if (!demoSeedPromise) {
+                demoSeedPromise = seedDemoUsers().catch((error) => {
+                    demoSeedPromise = null;
+                    throw error;
+                });
+            }
+            await demoSeedPromise;
+        }
 
         if (!sessionMiddleware) {
             const store = MongoStore.create({

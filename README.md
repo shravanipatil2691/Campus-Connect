@@ -55,7 +55,7 @@ npm run seed
 
 ### Demo accounts
 
-The demo accounts are not created automatically at runtime. To add them to the database configured by `MONGODB_URI` without clearing any existing data, run:
+The demo accounts are not created automatically unless `DEMO_MODE=true`. To add or reset them in the database configured by `MONGODB_URI` without clearing other collections, run:
 
 ```bash
 npm run seed:demo
@@ -64,11 +64,13 @@ npm run seed:demo
 - **Admin:** `admin@campusconnect.edu` / `adminpassword123` (email/password can be overridden with `ADMIN_EMAIL` and `ADMIN_PASSWORD`)
 - **Student:** `alex@campusconnect.edu` / `password123`
 
-Existing accounts with these email addresses are left unchanged.
+Seeding creates or resets these two accounts and their passwords. Only use it with a dedicated demo database; anyone with the admin demo credentials can make admin changes in that database.
 
 ### Deploying to Vercel
 
-Set `MONGODB_URI` and a strong `SESSION_SECRET` in the Vercel project’s Environment Variables. Deploy the application, then run `npm run seed:demo` once with those same production variables to create the demo accounts without replacing existing database content. Do not run `npm run seed` against a database with data you need to keep; it clears and repopulates the collections.
+Set `MONGODB_URI` to a dedicated demo database and set `SESSION_SECRET` in the Vercel project’s Environment Variables. Set `DEMO_MODE=true` to create or reset the demo accounts automatically when the deployed app first connects to MongoDB. To use the listed admin credentials, set `ADMIN_EMAIL=admin@campusconnect.edu` and `ADMIN_PASSWORD=adminpassword123`; use a different admin password if preferred. The student credentials are `alex@campusconnect.edu` / `password123`.
+
+Do not enable `DEMO_MODE` on a database containing real user data. Disable it for production. Do not run `npm run seed` against a database with data you need to keep; it clears and repopulates the collections.
 
 ## Running the Application
 
