@@ -1,0 +1,16 @@
+<% if (typeof crumbs !== 'undefined' && Array.isArray(crumbs) && crumbs.length > 0) { %>
+    <nav aria-label="Breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <% crumbs.forEach((c, idx) => { %>
+                <% const isLast = idx === crumbs.length - 1; %>
+                <li class="breadcrumb-item <%= isLast ? 'active fw-semibold' : '' %>" <%= isLast ? 'aria-current="page"' : '' %>>
+                    <% if (!isLast && c.href) { %>
+                        <a href="<%= c.href %>" class="text-decoration-none link-slide" style="color: var(--primary);"><%= c.label %></a>
+                    <% } else { %>
+                        <span style="color: var(--text-2);"><%= c.label %></span>
+                    <% } %>
+                </li>
+            <% }) %>
+        </ol>
+    </nav>
+<% } %>

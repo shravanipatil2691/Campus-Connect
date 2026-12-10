@@ -17,6 +17,7 @@ const noticeSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 noticeSchema.index({ title: 'text', description: 'text' });
+noticeSchema.index({ createdAt: -1 });
 noticeSchema.index({ category: 1, isPinned: -1, isUrgent: -1, createdAt: -1 });
 
 module.exports = mongoose.model('Notice', noticeSchema);

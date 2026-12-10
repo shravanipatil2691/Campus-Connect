@@ -20,6 +20,7 @@ const resourceSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 resourceSchema.index({ title: 'text', description: 'text', subject: 'text' });
+resourceSchema.index({ status: 1, createdAt: -1 });
 resourceSchema.index({ status: 1, subject: 1, semester: 1, type: 1 });
 
 module.exports = mongoose.model('Resource', resourceSchema);

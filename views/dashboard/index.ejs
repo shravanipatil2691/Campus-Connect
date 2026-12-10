@@ -53,142 +53,199 @@
 </div>
 
 <!-- Header Greeting & Profile Completion -->
-<div class="bento-card spotlight-card mb-4 p-4">
+<div class="surface-card bento-card spotlight-card mb-4 p-4">
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3">
             <div class="avatar-pill" style="width: 54px; height: 54px; font-size: 1.4rem;">
-                <%= user.name.charAt(0).toUpperCase() %>
+                <%= user && user.name ? user.name.charAt(0).toUpperCase() : 'U' %>
             </div>
             <div>
-                <% 
+                <%
                     const hour = new Date().getHours();
-                    let greeting = "Good morning";
-                    if (hour >= 12 && hour < 17) greeting = "Good afternoon";
-                    else if (hour >= 17) greeting = "Good evening";
+                    let greeting = 'Good morning';
+                    if (hour >= 12 && hour < 17) greeting = 'Good afternoon';
+                    else if (hour >= 17) greeting = 'Good evening';
+                    const firstName = (user && user.name) ? user.name.trim().split(' ')[0] : '';
                 %>
-                <h2 class="fw-extrabold font-heading mb-1"><%= greeting %>, <%= user.name.split(' ')[0] %>! 👋</h2>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h1 class="fw-extrabold font-heading mb-0" style="font-size: clamp(1.65rem, 2.2vw, 2rem); letter-spacing: -0.01em;">
+                        <%= firstName ? `${greeting}, ${firstName}` : 'Welcome back' %>
+                    </h1>
+                    <span class="badge rounded-pill <%= user.role === 'admin' ? 'badge-urgent' : 'badge-academic' %> text-capitalize"><%= user.role %></span>
+                </div>
                 <p class="text-secondary-custom small mb-0">
-                    <i class="bi bi-academic-cap me-1"></i> <%= user.course || 'B.Tech' %> • <%= user.department || 'Computer Science' %> (Semester <%= user.semester || 1 %>)
+                    <i class="bi bi-mortarboard me-1"></i> <%= user.course || 'B.Tech' %> • <%= user.department || 'Computer Science' %><% if (user.role !== 'admin') { %> • Semester <%= user.semester || 1 %><% } %>
                 </p>
             </div>
         </div>
-        
-        <!-- Profile Completion Ring Bar & Actions -->
-        <div class="d-flex align-items-center gap-3 ms-md-auto">
-            <div class="d-flex flex-column align-items-end">
-                <span class="small text-muted fw-semibold mb-1">Profile Completion</span>
-                <div class="progress" style="width: 120px; height: 8px; background: var(--line);">
-                    <div class="progress-bar bg-primary" role="progressbar" style="width: <%= typeof completionPercent !== 'undefined' ? completionPercent : 80 %>%;"></div>
+
+        <!-- Profile Completion & Primary Action -->
+        <div class="d-flex flex-wrap align-items-center gap-3 ms-md-auto">
+            <div class="d-flex flex-column align-items-md-end">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="small text-muted fw-semibold">Profile <%= completionPercent %>%</span>
+                    <% if (typeof nextMissingField !== 'undefined' && nextMissingField) { %>
+                        <a href="/profile" class="small fw-semibold link-slide" style="color: var(--primary);">Add <%= nextMissingField %></a>
+                    <% } %>
+                </div>
+                <div class="progress" style="width: 140px; height: 8px; background: var(--line);">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: <%= completionPercent %>%;" aria-valuenow="<%= completionPercent %>" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
             </div>
-            <a href="/resources/upload" class="btn btn-aurora btn-shine">
-                <i class="bi bi-cloud-arrow-up"></i> Upload Resource
+            <a href="<%= user.role === 'admin' ? '/admin' : '/resources/upload' %>" class="btn btn-aurora btn-shine">
+                <i class="bi bi-<%= user.role === 'admin' ? 'shield-lock' : 'cloud-arrow-up' %>"></i>
+                <%= user.role === 'admin' ? 'Admin Console' : 'Upload Resource' %>
             </a>
         </div>
     </div>
 </div>
 
-<!-- 12-Column Bento Grid Layout -->
-<div class="bento-grid-12">
-    <!-- Stat 1: Unread Alerts (Span 3) -->
-    <div class="bento-card spotlight-card p-3" style="grid-column: span 3;">
-        <div class="d-flex align-items-center gap-3">
-            <div class="icon-tile icon-tile-gradient">
-                <i class="bi bi-bell-fill"></i>
+<!-- 4 Linked Stat Cards (numbers in --text, icon tile carries semantic color) -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a href="/notifications" class="surface-card bento-card spotlight-card p-3 text-decoration-none d-block h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon-tile icon-tile-gradient"><i class="bi bi-bell-fill"></i></div>
+                <div>
+                    <h3 class="fw-extrabold mb-0 counter" style="color: var(--text);" data-target="<%= stats.unreadCount || 0 %>">0</h3>
+                    <small class="text-muted fw-semibold">Unread Alerts</small>
+                </div>
             </div>
-            <div>
-                <h3 class="fw-extrabold mb-0 text-primary counter" data-target="<%= stats.unreadCount || 0 %>">0</h3>
-                <small class="text-muted fw-semibold">Unread Alerts</small>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="/events" class="surface-card bento-card spotlight-card p-3 text-decoration-none d-block h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon-tile" style="background: var(--cat-event-bg); color: var(--cat-event-text);"><i class="bi bi-calendar-event-fill"></i></div>
+                <div>
+                    <h3 class="fw-extrabold mb-0 counter" style="color: var(--text);" data-target="<%= stats.upcomingEventsCount || 0 %>">0</h3>
+                    <small class="text-muted fw-semibold">Upcoming Events</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="/profile#bookmarks" class="surface-card bento-card spotlight-card p-3 text-decoration-none d-block h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon-tile" style="background: var(--cat-resource-bg); color: var(--cat-resource-text);"><i class="bi bi-bookmark-fill"></i></div>
+                <div>
+                    <h3 class="fw-extrabold mb-0 counter" style="color: var(--text);" data-target="<%= stats.myBookmarksCount || 0 %>">0</h3>
+                    <small class="text-muted fw-semibold">Saved Bookmarks</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="/resources" class="surface-card bento-card spotlight-card p-3 text-decoration-none d-block h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon-tile" style="background: var(--cat-placement-bg); color: var(--cat-placement-text);"><i class="bi bi-folder-check"></i></div>
+                <div>
+                    <h3 class="fw-extrabold mb-0 counter" style="color: var(--text);" data-target="<%= stats.myUploadsCount || 0 %>">0</h3>
+                    <small class="text-muted fw-semibold">My Uploads</small>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Role-Aware Quick Actions (Admin/Faculty) -->
+<% if (user.role === 'admin') { %>
+    <div class="surface-card p-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="small fw-bold text-uppercase text-muted px-2">Admin Quick Actions</span>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/admin/notices" class="btn btn-aurora btn-sm"><i class="bi bi-megaphone me-1"></i> Post Notice</a>
+                <a href="/admin/events" class="btn btn-aurora-secondary btn-sm"><i class="bi bi-calendar-plus me-1"></i> Create Event</a>
+                <a href="/admin/resources" class="btn btn-aurora-secondary btn-sm">
+                    <i class="bi bi-folder-check me-1"></i> Review Pending Resources
+                    <span class="badge rounded-pill bg-warning text-dark ms-1"><%= stats.pendingResourcesCount || 0 %></span>
+                </a>
             </div>
         </div>
     </div>
+<% } %>
 
-    <!-- Stat 2: Upcoming Events (Span 3) -->
-    <div class="bento-card spotlight-card p-3" style="grid-column: span 3;">
-        <div class="d-flex align-items-center gap-3">
-            <div class="icon-tile" style="background: rgba(139,92,246,0.12); color: var(--violet-accent);">
-                <i class="bi bi-calendar-event-fill"></i>
+<!-- Main + Side Column Layout (align-items-start, no stretched blank areas) -->
+<div class="row g-4 align-items-start">
+    <!-- Main Column: Official Notices & Recent Resources -->
+    <div class="col-lg-8 d-flex flex-column gap-4">
+        <div class="surface-card bento-card spotlight-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="icon-tile icon-tile-gradient" style="width:36px; height:36px; font-size:1rem;"><i class="bi bi-megaphone-fill"></i></div>
+                    <h4 class="fw-extrabold font-heading mb-0">Official Notices</h4>
+                </div>
+                <a href="/notices" class="btn btn-aurora-soft btn-sm">View All <i class="bi bi-arrow-right"></i></a>
             </div>
-            <div>
-                <h3 class="fw-extrabold mb-0 counter" style="color: var(--violet-accent);" data-target="<%= stats.upcomingEventsCount || 0 %>">0</h3>
-                <small class="text-muted fw-semibold">Upcoming Events</small>
-            </div>
-        </div>
-    </div>
 
-    <!-- Stat 3: Bookmarks (Span 3) -->
-    <div class="bento-card spotlight-card p-3" style="grid-column: span 3;">
-        <div class="d-flex align-items-center gap-3">
-            <div class="icon-tile" style="background: rgba(245,158,11,0.12); color: var(--warning);">
-                <i class="bi bi-bookmark-fill"></i>
-            </div>
-            <div>
-                <h3 class="fw-extrabold mb-0 text-warning counter" data-target="<%= stats.myBookmarksCount || 0 %>">0</h3>
-                <small class="text-muted fw-semibold">Saved Bookmarks</small>
-            </div>
-        </div>
-    </div>
-
-    <!-- Stat 4: Uploads (Span 3) -->
-    <div class="bento-card spotlight-card p-3" style="grid-column: span 3;">
-        <div class="d-flex align-items-center gap-3">
-            <div class="icon-tile" style="background: rgba(16,185,129,0.12); color: var(--success);">
-                <i class="bi bi-folder-check"></i>
-            </div>
-            <div>
-                <h3 class="fw-extrabold mb-0 text-success counter" data-target="<%= stats.myUploadsCount || 0 %>">0</h3>
-                <small class="text-muted fw-semibold">Shared Files</small>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Column: Official Notices (Span 8) -->
-    <div class="bento-card spotlight-card" style="grid-column: span 8;">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div class="d-flex align-items-center gap-2">
-                <div class="icon-tile icon-tile-gradient" style="width:36px; height:36px; font-size:1rem;"><i class="bi bi-megaphone-fill"></i></div>
-                <h4 class="fw-extrabold font-heading mb-0">Official Notices</h4>
-            </div>
-            <a href="/notices" class="btn btn-aurora-soft btn-sm">View All <i class="bi bi-arrow-right"></i></a>
-        </div>
-
-        <div class="d-flex flex-column gap-2">
             <% if (notices && notices.length > 0) { %>
-                <% notices.forEach(notice => { %>
-                    <div class="p-3 rounded-3 border bg-surface-2 spotlight-card" style="border-color: var(--line) !important;">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
-                            <span class="badge badge-category badge-<%= notice.category ? notice.category.toLowerCase() : 'general' %>">
-                                <%= notice.category %>
-                            </span>
-                            <% if (notice.isUrgent) { %>
-                                <span class="badge bg-danger-subtle text-danger"><span class="urgent-pulse me-1"></span> URGENT</span>
-                            <% } %>
+                <div class="d-flex flex-column gap-2">
+                    <% notices.forEach(notice => { %>
+                        <div class="p-3 rounded-3 border bg-surface-2" style="border-color: var(--line) !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <%- include('../partials/badge', { category: notice.category }) %>
+                                <% if (notice.isUrgent) { %>
+                                    <span class="badge badge-urgent">URGENT</span>
+                                <% } %>
+                            </div>
+                            <h6 class="fw-bold mb-1">
+                                <a href="/notices/<%= notice._id %>" class="text-decoration-none" style="color: var(--text);"><%= notice.title %></a>
+                            </h6>
+                            <p class="small text-secondary-custom mb-2 text-truncate"><%= notice.description %></p>
+                            <div class="d-flex justify-content-between align-items-center small text-muted">
+                                <span><i class="bi bi-person me-1"></i> <%= notice.author ? notice.author.name : 'Academic Office' %></span>
+                                <button class="btn btn-sm btn-link btn-bookmark border-0 p-1" data-id="<%= notice._id %>" title="Save Bookmark" aria-label="Save Bookmark">
+                                    <i class="bi bi-bookmark text-muted"></i>
+                                </button>
+                            </div>
                         </div>
-                        <h6 class="fw-bold mb-1">
-                            <a href="/notices/<%= notice._id %>" class="text-decoration-none text-dark dark-text-light"><%= notice.title %></a>
-                        </h6>
-                        <p class="small text-secondary-custom mb-2 text-truncate"><%= notice.description %></p>
-                        <div class="d-flex justify-content-between align-items-center small text-muted">
-                            <span><i class="bi bi-person me-1"></i> <%= notice.author ? notice.author.name : 'Academic Office' %></span>
-                            <button class="btn btn-sm btn-light btn-bookmark border-0 p-1" data-id="<%= notice._id %>" title="Save Bookmark">
-                                <i class="bi bi-bookmark text-muted"></i>
-                            </button>
-                        </div>
-                    </div>
-                <% }) %>
+                    <% }) %>
+                </div>
             <% } else { %>
-                <div class="text-center py-5 text-muted">
-                    <i class="bi bi-inbox fs-1 d-block mb-2 text-primary opacity-50"></i>
-                    No official notices at this moment.
+                <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-surface-2">
+                    <span class="small text-muted"><i class="bi bi-inbox me-2"></i>No official notices posted yet.</span>
+                    <a href="/notices" class="btn btn-sm btn-aurora-soft">Browse</a>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Recently Added Resources -->
+        <div class="surface-card bento-card spotlight-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="icon-tile" style="width:36px; height:36px; font-size:1rem; background: var(--cat-resource-bg); color: var(--cat-resource-text);"><i class="bi bi-folder2-open"></i></div>
+                    <h4 class="fw-extrabold font-heading mb-0">Recently Added Resources</h4>
+                </div>
+                <a href="/resources" class="btn btn-aurora-soft btn-sm">Study Hub <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <% if (topResources && topResources.length > 0) { %>
+                <div class="row g-2">
+                    <% topResources.forEach(resItem => { %>
+                        <div class="col-md-6">
+                            <a href="/resources/<%= resItem._id %>/download" hx-boost="false" class="p-3 rounded-3 border bg-surface-2 text-decoration-none d-block h-100" style="border-color: var(--line) !important;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge badge-resource text-uppercase"><%= resItem.type %></span>
+                                    <span class="small text-muted"><%= resItem.downloads || 0 %> DLs</span>
+                                </div>
+                                <div class="fw-bold small text-truncate" style="color: var(--text);"><%= resItem.title %></div>
+                                <div class="small text-muted text-truncate"><%= resItem.subject %> • Sem <%= resItem.semester %></div>
+                            </a>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-surface-2">
+                    <span class="small text-muted"><i class="bi bi-folder me-2"></i>No approved resources yet.</span>
+                    <a href="/resources/upload" class="btn btn-sm btn-aurora">Upload</a>
                 </div>
             <% } %>
         </div>
     </div>
 
-    <!-- Right Sidebar Column: Deadlines & Calendar (Span 4) -->
-    <div class="d-flex flex-column gap-4" style="grid-column: span 4;">
-        <!-- Deadline Reminders Tile -->
-        <div class="bento-card spotlight-card">
+    <!-- Side Column: Deadlines, My RSVPs, Bookmarks, Events -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <!-- Upcoming Deadlines -->
+        <div class="surface-card bento-card spotlight-card p-4">
             <div class="d-flex align-items-center gap-2 mb-3">
                 <i class="bi bi-clock-history text-danger fs-5"></i>
                 <h5 class="fw-extrabold font-heading mb-0">Upcoming Deadlines</h5>
@@ -196,25 +253,25 @@
             <% if (typeof deadlines !== 'undefined' && deadlines && deadlines.length > 0) { %>
                 <div class="d-flex flex-column gap-2">
                     <% deadlines.forEach(d => { %>
-                        <div class="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-surface-2 border" style="border-color: var(--line) !important;">
-                            <span class="small fw-semibold text-truncate me-2" style="max-width: 160px;"><%= d.title %></span>
-                            <span class="badge bg-danger-subtle text-danger"><%= new Date(d.deadline).toLocaleDateString() %></span>
-                        </div>
+                        <a href="/notices/<%= d._id %>" class="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-surface-2 border text-decoration-none" style="border-color: var(--line) !important;">
+                            <span class="small fw-semibold text-truncate me-2" style="max-width: 170px; color: var(--text);"><%= d.title %></span>
+                            <span class="badge badge-urgent"><%= new Date(d.deadline).toLocaleDateString() %></span>
+                        </a>
                     <% }) %>
                 </div>
             <% } else { %>
-                <div class="p-3 rounded-3 bg-surface-2 text-center text-muted small">
-                    <i class="bi bi-check-circle text-success fs-4 d-block mb-1"></i>
-                    No urgent deadlines pending!
+                <div class="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-surface-2">
+                    <span class="small text-muted"><i class="bi bi-check-circle text-success me-1"></i>No pending deadlines.</span>
+                    <a href="/notices" class="small fw-semibold text-decoration-none">Notices</a>
                 </div>
             <% } %>
         </div>
 
-        <!-- My Upcoming RSVPs Tile -->
-        <div class="bento-card spotlight-card">
+        <!-- My Upcoming RSVPs -->
+        <div class="surface-card bento-card spotlight-card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-extrabold font-heading mb-0"><i class="bi bi-calendar2-check text-success me-2"></i> My Upcoming RSVPs</h5>
-                <a href="/events" class="small text-primary fw-semibold text-decoration-none">Browse</a>
+                <h5 class="fw-extrabold font-heading mb-0"><i class="bi bi-calendar2-check text-success me-2"></i>My RSVPs</h5>
+                <a href="/events" class="small text-primary fw-semibold text-decoration-none">All Events</a>
             </div>
             <% if (typeof myUpcomingRsvps !== 'undefined' && myUpcomingRsvps && myUpcomingRsvps.length > 0) { %>
                 <div class="d-flex flex-column gap-2">
@@ -230,32 +287,36 @@
                     <% }) %>
                 </div>
             <% } else { %>
-                <div class="text-center py-3 text-muted small">You haven't RSVPed to any upcoming events yet.</div>
+                <div class="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-surface-2">
+                    <span class="small text-muted"><i class="bi bi-calendar me-1"></i>No active RSVPs.</span>
+                    <a href="/events" class="btn btn-sm btn-aurora-soft">Explore</a>
+                </div>
             <% } %>
         </div>
 
-        <!-- Upcoming Events Preview Tile -->
-        <div class="bento-card spotlight-card">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-extrabold font-heading mb-0"><i class="bi bi-calendar-event text-violet me-2"></i> Campus Events</h5>
-                <a href="/events" class="small text-primary fw-semibold text-decoration-none">All Events</a>
-            </div>
-            <% if (events && events.length > 0) { %>
-                <div class="d-flex flex-column gap-2">
-                    <% events.slice(0, 2).forEach(event => { %>
-                        <div class="p-2.5 rounded-3 bg-surface-2 border" style="border-color: var(--line) !important;">
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="badge badge-event"><%= new Date(event.date).toLocaleDateString() %></span>
-                                <span class="small text-muted"><%= event.time %></span>
-                            </div>
-                            <h6 class="fw-bold small mb-1"><a href="/events/<%= event._id %>" class="text-decoration-none text-dark dark-text-light"><%= event.title %></a></h6>
-                            <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i> <%= event.venue %></div>
-                        </div>
-                    <% }) %>
+        <!-- Saved Bookmarks (Student) -->
+        <% if (user.role !== 'admin') { %>
+            <div class="surface-card bento-card spotlight-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-extrabold font-heading mb-0"><i class="bi bi-bookmark-heart text-primary me-2"></i>Bookmarks</h5>
+                    <a href="/profile#bookmarks" class="small text-primary fw-semibold text-decoration-none">View All</a>
                 </div>
-            <% } else { %>
-                <div class="text-center py-4 text-muted small">No upcoming events scheduled.</div>
-            <% } %>
-        </div>
+                <% if (typeof recentBookmarks !== 'undefined' && recentBookmarks && recentBookmarks.length > 0) { %>
+                    <div class="d-flex flex-column gap-2">
+                        <% recentBookmarks.forEach(b => { %>
+                            <a href="/notices/<%= b.item._id %>" class="p-2.5 rounded-3 bg-surface-2 border text-decoration-none d-block" style="border-color: var(--line) !important;">
+                                <div class="fw-semibold small text-truncate" style="color: var(--text);"><%= b.item.title %></div>
+                                <div class="small text-muted"><%= b.kind %></div>
+                            </a>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-surface-2">
+                        <span class="small text-muted"><i class="bi bi-bookmark me-1"></i>No saved bookmarks.</span>
+                        <a href="/notices" class="btn btn-sm btn-aurora-soft">Save one</a>
+                    </div>
+                <% } %>
+            </div>
+        <% } %>
     </div>
 </div>

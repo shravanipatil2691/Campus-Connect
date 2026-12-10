@@ -66,7 +66,19 @@ app.use(helmet({
 }));
 
 app.use(compression());
-app.use(morgan('dev'));
+if (process.env.NODE_ENV !== 'production') {
+    app.use(morgan('dev'));
+    app.use((req, res, next) => {
+        const start = performance.now();
+        res.on('finish', () => {
+            const ms = Math.round(performance.now() - start);
+            if (ms > 300) {
+                console.warn(`[SLOW ROUTE] ${req.method} ${req.originalUrl} took ${ms}ms`);
+            }
+        });
+        next();
+    });
+}
 
 app.use(express.json());
 app.use(express.urlencoded({
@@ -79,7 +91,10 @@ app.use(methodOverride('_method'));
 // Keep express.static for local development.
 app.use(express.static(
     path.join(__dirname, 'public'),
-    { maxAge: process.env.NODE_ENV === 'production' ? '1d' : 0 }
+    {
+        maxAge: process.env.NODE_ENV === 'production' ? '365d' : 0,
+        immutable: process.env.NODE_ENV === 'production'
+    }
 ));
 
 // EJS View Engine

@@ -22,26 +22,36 @@
                 <span class="fw-bold fs-5 text-gradient font-heading">Campus Connect</span>
             </a>
 
-            <!-- Mobile Hamburger Toggle -->
-            <button class="navbar-toggler border-0 p-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <!-- Mobile Hamburger Toggle (< 1024px) -->
+            <button class="navbar-toggler d-lg-none border-0 p-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
                 <i class="bi bi-list fs-2 text-primary"></i>
             </button>
 
             <!-- Collapsible Links -->
             <div class="collapse navbar-collapse" id="navbarMain">
-                <div class="navbar-nav-container mx-auto my-2 my-lg-0">
+                <div class="navbar-nav-container mx-auto my-2 my-lg-0 d-none d-md-flex align-items-lg-center gap-1">
                     <% const cp = typeof currentPath !== 'undefined' ? currentPath : ''; %>
                     <% if (user) { %>
-                        <a class="nav-link-aurora <%= cp.startsWith('/dashboard') ? 'active' : '' %>" href="/dashboard"><i class="bi bi-grid-1x2 me-1"></i> Dashboard</a>
-                        <a class="nav-link-aurora <%= cp.startsWith('/notices') ? 'active' : '' %>" href="/notices"><i class="bi bi-megaphone me-1"></i> Notices</a>
-                        <a class="nav-link-aurora <%= cp.startsWith('/events') ? 'active' : '' %>" href="/events"><i class="bi bi-calendar-event me-1"></i> Events</a>
-                        <a class="nav-link-aurora <%= cp.startsWith('/resources') ? 'active' : '' %>" href="/resources"><i class="bi bi-folder2-open me-1"></i> Study Hub</a>
-                        <a class="nav-link-aurora <%= cp.startsWith('/community') ? 'active' : '' %>" href="/community"><i class="bi bi-chat-square-text me-1"></i> Community</a>
-                        
+                        <a class="nav-link-aurora <%= cp.startsWith('/dashboard') ? 'active' : '' %>" href="/dashboard" <%- cp.startsWith('/dashboard') ? 'aria-current="page"' : '' %> title="Dashboard" aria-label="Dashboard" data-bs-toggle="tooltip">
+                            <i class="bi bi-grid-1x2"></i><span class="d-lg-none d-xl-inline">Dashboard</span>
+                        </a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/notices') ? 'active' : '' %>" href="/notices" <%- cp.startsWith('/notices') ? 'aria-current="page"' : '' %> title="Notices" aria-label="Notices" data-bs-toggle="tooltip">
+                            <i class="bi bi-megaphone"></i><span class="d-lg-none d-xl-inline">Notices</span>
+                        </a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/events') ? 'active' : '' %>" href="/events" <%- cp.startsWith('/events') ? 'aria-current="page"' : '' %> title="Events" aria-label="Events" data-bs-toggle="tooltip">
+                            <i class="bi bi-calendar-event"></i><span class="d-lg-none d-xl-inline">Events</span>
+                        </a>
+                        <a class="nav-link-aurora <%= (cp.startsWith('/resources') || cp.startsWith('/study-hub')) ? 'active' : '' %>" href="/resources" <%- (cp.startsWith('/resources') || cp.startsWith('/study-hub')) ? 'aria-current="page"' : '' %> title="Study Hub" aria-label="Study Hub" data-bs-toggle="tooltip">
+                            <i class="bi bi-folder2-open"></i><span class="d-lg-none d-xl-inline">Study Hub</span>
+                        </a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/community') ? 'active' : '' %>" href="/community" <%- cp.startsWith('/community') ? 'aria-current="page"' : '' %> title="Community" aria-label="Community" data-bs-toggle="tooltip">
+                            <i class="bi bi-chat-square-text"></i><span class="d-lg-none d-xl-inline">Community</span>
+                        </a>
+
                         <!-- More Dropdown for secondary pages -->
                         <div class="dropdown d-inline-block">
-                            <a class="nav-link-aurora dropdown-toggle <%= (cp.startsWith('/groups') || cp === '/about' || cp === '/contact') ? 'active' : '' %>" href="#" data-bs-toggle="dropdown">
-                                <i class="bi bi-three-dots me-1"></i> More
+                            <a class="nav-link-aurora dropdown-toggle <%= (cp.startsWith('/groups') || cp === '/about' || cp === '/contact') ? 'active' : '' %>" href="#" data-bs-toggle="dropdown" title="More" aria-label="More navigation links">
+                                <i class="bi bi-three-dots"></i><span class="d-lg-none d-xl-inline">More</span>
                             </a>
                             <ul class="dropdown-menu shadow-lg border-0 rounded-4 p-2 mt-2">
                                 <li><a class="dropdown-item rounded-3 py-2" href="/groups"><i class="bi bi-people me-2 text-indigo"></i> Study Groups</a></li>
@@ -50,11 +60,21 @@
                             </ul>
                         </div>
                     <% } else { %>
-                        <a class="nav-link-aurora <%= cp === '/' ? 'active' : '' %>" href="/">Home</a>
-                        <a class="nav-link-aurora <%= cp.startsWith('/notices') ? 'active' : '' %>" href="/notices">Notices</a>
-                        <a class="nav-link-aurora <%= cp.startsWith('/events') ? 'active' : '' %>" href="/events">Events</a>
-                        <a class="nav-link-aurora <%= cp === '/about' ? 'active' : '' %>" href="/about">About</a>
-                        <a class="nav-link-aurora <%= cp === '/contact' ? 'active' : '' %>" href="/contact">Contact</a>
+                        <a class="nav-link-aurora <%= cp === '/' ? 'active' : '' %>" href="/" <%- cp === '/' ? 'aria-current="page"' : '' %> title="Home" aria-label="Home">
+                            <i class="bi bi-house-door d-lg-inline d-xl-none"></i><span class="d-lg-none d-xl-inline">Home</span>
+                        </a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/notices') ? 'active' : '' %>" href="/notices" <%- cp.startsWith('/notices') ? 'aria-current="page"' : '' %> title="Notices" aria-label="Notices">
+                            <i class="bi bi-megaphone d-lg-inline d-xl-none"></i><span class="d-lg-none d-xl-inline">Notices</span>
+                        </a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/events') ? 'active' : '' %>" href="/events" <%- cp.startsWith('/events') ? 'aria-current="page"' : '' %> title="Events" aria-label="Events">
+                            <i class="bi bi-calendar-event d-lg-inline d-xl-none"></i><span class="d-lg-none d-xl-inline">Events</span>
+                        </a>
+                        <a class="nav-link-aurora <%= cp === '/about' ? 'active' : '' %>" href="/about" <%- cp === '/about' ? 'aria-current="page"' : '' %> title="About" aria-label="About">
+                            <i class="bi bi-info-circle d-lg-inline d-xl-none"></i><span class="d-lg-none d-xl-inline">About</span>
+                        </a>
+                        <a class="nav-link-aurora <%= cp === '/contact' ? 'active' : '' %>" href="/contact" <%- cp === '/contact' ? 'aria-current="page"' : '' %> title="Contact" aria-label="Contact">
+                            <i class="bi bi-envelope d-lg-inline d-xl-none"></i><span class="d-lg-none d-xl-inline">Contact</span>
+                        </a>
                     <% } %>
                 </div>
 
@@ -78,8 +98,8 @@
                         <div class="dropdown">
                             <button id="navbarBellBtn" class="btn btn-theme-toggle position-relative border-0" data-bs-toggle="dropdown" aria-label="Notifications">
                                 <i id="navbarBellIcon" class="bi bi-bell"></i>
-                                <span id="navbarUnreadBadge" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle border border-white <%= (typeof unreadCount !== 'undefined' && unreadCount > 0) ? '' : 'd-none' %>">
-                                    <span class="urgent-pulse"></span>
+                                <span id="navbarUnreadBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger <%= (typeof unreadCount !== 'undefined' && unreadCount > 0) ? '' : 'd-none' %>" style="font-size: 0.65rem; min-width: 18px;">
+                                    <%= (typeof unreadCount !== 'undefined' && unreadCount > 9) ? '9+' : (typeof unreadCount !== 'undefined' ? unreadCount : 0) %>
                                 </span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2 rounded-4 mt-2" style="width: 300px;">
@@ -114,7 +134,7 @@
                                 <li><a class="dropdown-item rounded-3 py-2" href="/profile"><i class="bi bi-person me-2 text-primary"></i> My Profile</a></li>
                                 <li><a class="dropdown-item rounded-3 py-2" href="/profile#bookmarks"><i class="bi bi-bookmark me-2 text-warning"></i> Saved Bookmarks</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item rounded-3 py-2 text-danger" href="/auth/logout"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2 text-danger" href="/auth/logout" hx-boost="false"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
                             </ul>
                         </div>
                     <% } else { %>

@@ -17,7 +17,8 @@
             } catch (e) {}
         })();
     </script>
-    <script src="/js/theme.js"></script>
+    <% const av = typeof assetVersion !== 'undefined' ? assetVersion : '7'; %>
+    <script src="/js/theme.js?v=<%= av %>"></script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,9 +31,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
     <!-- Design System Tokens & Styles -->
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/animations.css">
-    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=<%= av %>">
+    <link rel="stylesheet" href="/css/style.css?v=<%= av %>">
+    <link rel="stylesheet" href="/css/animations.css?v=<%= av %>">
+    <link rel="stylesheet" href="/css/app.css?v=<%= av %>">
 </head>
-<body>
+<body hx-boost="true" hx-ext="preload">
+<div id="pageProgressBar" class="page-progress-bar" aria-hidden="true"></div>

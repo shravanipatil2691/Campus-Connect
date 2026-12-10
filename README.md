@@ -58,7 +58,7 @@ For demo deployments, set `DEMO_MODE=true` (or run `npm run seed:demo`) against 
 ## Deploying to Vercel
 
 1. Push the repository to GitHub and import it in Vercel.
-2. [vercel.json](vercel.json) routes all requests through [api/index.js](api/index.js) and bundles `views/` and `public/`.
+2. [vercel.json](vercel.json) routes all requests through [api/index.js](api/index.js), sets `"regions": ["bom1"]`, and bundles `views/` and `public/`. For lowest latency, host your MongoDB Atlas cluster in the **Mumbai (`ap-south-1`)** region.
 3. Set `MONGODB_URI`, `SESSION_SECRET`, and (for demo deployments) `DEMO_MODE=true` in Vercel **Environment Variables**, then deploy.
 
 ## Route Table

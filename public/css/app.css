@@ -181,6 +181,99 @@
   transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
 }
 
+/* Navbar Responsive No-Wrap & Sticky Behavior */
+.navbar-wrapper {
+  position: sticky;
+  top: 8px;
+  z-index: 1030;
+  padding: 0 12px;
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+
+.navbar-glass {
+  transition: padding 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.navbar-glass.scrolled {
+  padding-top: 0.35rem !important;
+  padding-bottom: 0.35rem !important;
+  box-shadow: var(--shadow-hover);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.navbar-brand,
+.navbar-brand span,
+.nav-link-aurora {
+  white-space: nowrap;
+}
+
+.nav-link-aurora {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.45rem 0.78rem;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-2);
+  text-decoration: none;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.nav-link-aurora:hover {
+  color: var(--primary);
+  background: var(--cat-academic-bg);
+}
+
+.nav-link-aurora.active,
+.nav-link-aurora[aria-current="page"] {
+  background: var(--cat-academic-bg);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+@media (max-width: 1023.98px) {
+  .navbar-nav-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Mobile Bottom Tab Bar Safe-Area */
+.bottom-nav-bar {
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Top Progress Bar (htmx + navigation) */
+#pageProgressBar,
+.page-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: var(--grad-primary);
+  z-index: 2100;
+  opacity: 0;
+  pointer-events: none;
+  transition: width 0.22s var(--ease), opacity 0.22s ease;
+}
+
+/* Native Cross-Document View Transitions (Progressive Enhancement) */
+@supports (view-transition-name: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 200ms;
+    }
+  }
+}
+
 /* Skeleton Loader */
 .cc-skeleton {
   border-radius: 8px;

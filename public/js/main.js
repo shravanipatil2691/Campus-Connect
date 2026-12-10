@@ -1,15 +1,17 @@
 // Main entry point for Campus Connect Client-Side Interactivity
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Glass Navbar Scroll Effect & Sliding Active Indicator
+    // 1. Glass Navbar Scroll Effect (> 8px shrink & blur) & Sliding Active Indicator
     const navbar = document.querySelector('.navbar-glass');
     if (navbar) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 15) {
+        const updateNavbarScroll = () => {
+            if (window.scrollY > 8) {
                 navbar.classList.add('scrolled');
             } else {
                 navbar.classList.remove('scrolled');
             }
-        });
+        };
+        updateNavbarScroll();
+        window.addEventListener('scroll', updateNavbarScroll, { passive: true });
     }
 
     // Sliding indicator on navbar
@@ -220,12 +222,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await res.json();
                 if (!data.success) return;
                 if (data.unreadCount > 0) {
+                    unreadBadge.textContent = data.unreadCount > 9 ? '9+' : String(data.unreadCount);
                     unreadBadge.classList.remove('d-none');
                     if (data.unreadCount > lastUnread && window.triggerBellShake) {
                         window.triggerBellShake();
                     }
                 } else {
                     unreadBadge.classList.add('d-none');
+                    unreadBadge.textContent = '0';
                 }
                 lastUnread = data.unreadCount;
             } catch (err) {}
@@ -239,8 +243,105 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'X-CSRF-Token': getCsrfToken() }
                 });
                 unreadBadge.classList.add('d-none');
+                unreadBadge.textContent = '0';
                 lastUnread = 0;
             } catch (err) {}
         });
     }
+
+    // 7. Single initPage() wrapper for initial load & htmx:afterSettle
+    window.initPage = function initPage() {
+        if (window.initMotion) window.initMotion();
+
+        // Mark non-boostable links (downloads, exports, files, logout, external)
+        document.querySelectorAll('a[href*="/download"], a[href*="/export/"], a[href^="/files/"], a[href="/auth/logout"], a[target="_blank"]').forEach((a) => {
+            a.setAttribute('hx-boost', 'false');
+        });
+
+        // Initialize Bootstrap tooltips on icon-only nav links
+        if (window.bootstrap && window.bootstrap.Tooltip) {
+            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+                if (!window.bootstrap.Tooltip.getInstance(el)) {
+                    new window.bootstrap.Tooltip(el);
+                }
+            });
+        }
+
+        // Disable submit button & show spinner on POST forms
+        document.querySelectorAll('form[method="POST"], form[method="post"]').forEach((form) => {
+            if (form.dataset.submitBound === 'true') return;
+            form.dataset.submitBound = 'true';
+            form.addEventListener('submit', () => {
+                const btn = form.querySelector('button[type="submit"]');
+                if (btn && !btn.disabled && form.checkValidity()) {
+                    btn.disabled = true;
+                    if (!btn.querySelector('.spinner-border')) {
+                        btn.insertAdjacentHTML('afterbegin', '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>');
+                    }
+                }
+            });
+        });
+    };
+
+    window.initPage();
+
+    // 8. htmx Progress Bar, CSRF header, scroll reset, and re-init
+    const progressBar = document.getElementById('pageProgressBar');
+    document.body.addEventListener('htmx:configRequest', (e) => {
+        const token = getCsrfToken();
+        if (token) e.detail.headers['X-CSRF-Token'] = token;
+    });
+    document.body.addEventListener('htmx:beforeRequest', () => {
+        if (progressBar) {
+            progressBar.style.opacity = '1';
+            progressBar.style.width = '70%';
+        }
+    });
+    document.body.addEventListener('htmx:afterSettle', () => {
+        if (progressBar) {
+            progressBar.style.width = '100%';
+            setTimeout(() => {
+                progressBar.style.opacity = '0';
+                progressBar.style.width = '0%';
+            }, 220);
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.initPage();
+    });
+
+    // 9. Keyboard Shortcuts: g+d, g+n, g+e, g+s, and ? help modal
+    let lastKeyG = false;
+    let gTimer = null;
+    document.addEventListener('keydown', (e) => {
+        const active = document.activeElement;
+        const isInput = active && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable);
+        if (isInput || e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key === '?') {
+            e.preventDefault();
+            const modalEl = document.getElementById('shortcutsHelpModal');
+            if (modalEl && window.bootstrap) {
+                window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+            return;
+        }
+
+        const k = e.key.toLowerCase();
+        if (k === 'g' && !lastKeyG) {
+            lastKeyG = true;
+            clearTimeout(gTimer);
+            gTimer = setTimeout(() => { lastKeyG = false; }, 900);
+            return;
+        }
+
+        if (lastKeyG) {
+            lastKeyG = false;
+            clearTimeout(gTimer);
+            const map = { d: '/dashboard', n: '/notices', e: '/events', s: '/resources' };
+            if (map[k]) {
+                e.preventDefault();
+                window.location.href = map[k];
+            }
+        }
+    });
 });

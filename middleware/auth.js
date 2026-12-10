@@ -70,6 +70,7 @@ const attachUser = async (req, res, next) => {
     res.locals.unreadCount = 0;
     res.locals.siteBanner = null;
     res.locals.currentPath = req.path;
+    res.locals.assetVersion = process.env.ASSET_VERSION || '7';
     res.locals.demoMode = String(process.env.DEMO_MODE || '').trim().toLowerCase() === 'true';
 
     // Skip DB queries for non-GET requests, API routes, and binary file routes
