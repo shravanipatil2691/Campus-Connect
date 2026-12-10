@@ -1,0 +1,118 @@
+/* ==================================================
+   CAMPUS CONNECT - DESIGN TOKENS (LIGHT & DARK)
+   ================================================== */
+
+:root {
+  /* Core Surfaces & Typography (Light) */
+  --bg: #F8F9FD;
+  --surface: #FFFFFF;
+  --surface-2: #F1F3FA;
+  --border: #E6E8F2;
+  --line: #E6E8F2;
+  --line-strong: #CFD4E8;
+  --text: #12142B;
+  --text-2: #3A3F5C;
+  --muted: #5B607E;
+
+  /* Brand Palette */
+  --primary: #4F46E5;
+  --primary-600: #4338CA;
+  --primary-2: #7C3AED;
+  --indigo: #4F46E5;
+  --accent: #06B6D4;
+  --cyan: #0891B2;
+  --violet-accent: #7C3AED;
+
+  /* Status */
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+
+  /* Gradients */
+  --grad-primary: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+  --grad-aurora-text: linear-gradient(135deg, #3730A3 0%, #4F46E5 55%, #6D28D9 100%);
+  --aurora: radial-gradient(60% 60% at 15% 15%, rgba(79, 70, 229, 0.14), transparent 60%),
+            radial-gradient(50% 50% at 85% 10%, rgba(6, 182, 212, 0.12), transparent 60%),
+            radial-gradient(50% 50% at 60% 90%, rgba(124, 58, 237, 0.10), transparent 60%);
+
+  /* Semantic Category Badges (Light: tinted bg + WCAG AA dark text) */
+  --cat-urgent-bg: rgba(220, 38, 38, 0.10);
+  --cat-urgent-text: #B91C1C;
+  --cat-exam-bg: rgba(220, 38, 38, 0.10);
+  --cat-exam-text: #B91C1C;
+  --cat-academic-bg: rgba(79, 70, 229, 0.10);
+  --cat-academic-text: #3730A3;
+  --cat-event-bg: rgba(217, 119, 6, 0.12);
+  --cat-event-text: #92400E;
+  --cat-resource-bg: rgba(8, 145, 178, 0.12);
+  --cat-resource-text: #155E75;
+  --cat-placement-bg: rgba(5, 150, 105, 0.12);
+  --cat-placement-text: #065F46;
+  --cat-general-bg: rgba(91, 96, 126, 0.12);
+  --cat-general-text: #3A3F5C;
+
+  /* 8px Spacing & Radii */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-pill: 9999px;
+
+  /* Layered Soft Shadows */
+  --shadow-card: 0 1px 2px rgba(18, 20, 43, 0.04), 0 8px 24px rgba(79, 70, 229, 0.06);
+  --shadow-hover: 0 4px 10px rgba(18, 20, 43, 0.06), 0 20px 40px rgba(79, 70, 229, 0.14);
+  --shadow-glow: 0 0 24px rgba(79, 70, 229, 0.24);
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+[data-theme="dark"] {
+  --bg: #0B0D17;
+  --surface: #141829;
+  --surface-2: #1B2038;
+  --border: #262B45;
+  --line: #262B45;
+  --line-strong: #343B5E;
+  --text: #ECEEFA;
+  --text-2: #C2C7E0;
+  --muted: #9AA0C3;
+
+  --primary: #8B8CFF;
+  --primary-600: #7576F5;
+  --primary-2: #A78BFA;
+  --indigo: #8B8CFF;
+  --accent: #22D3EE;
+  --cyan: #22D3EE;
+  --violet-accent: #A78BFA;
+
+  --success: #34D399;
+  --warning: #FBBF24;
+  --danger: #F87171;
+
+  --grad-primary: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+  --grad-aurora-text: linear-gradient(135deg, #A5B4FC 0%, #8B8CFF 50%, #22D3EE 100%);
+  --aurora: radial-gradient(60% 60% at 15% 15%, rgba(139, 140, 255, 0.15), transparent 60%),
+            radial-gradient(50% 50% at 85% 10%, rgba(34, 211, 238, 0.12), transparent 60%),
+            radial-gradient(50% 50% at 60% 90%, rgba(167, 139, 250, 0.10), transparent 60%);
+
+  /* Semantic Category Badges (Dark variants) */
+  --cat-urgent-bg: rgba(248, 113, 113, 0.18);
+  --cat-urgent-text: #FCA5A5;
+  --cat-exam-bg: rgba(248, 113, 113, 0.18);
+  --cat-exam-text: #FCA5A5;
+  --cat-academic-bg: rgba(139, 140, 255, 0.18);
+  --cat-academic-text: #C7D2FE;
+  --cat-event-bg: rgba(251, 191, 36, 0.18);
+  --cat-event-text: #FDE68A;
+  --cat-resource-bg: rgba(34, 211, 238, 0.18);
+  --cat-resource-text: #A5F3FC;
+  --cat-placement-bg: rgba(52, 211, 153, 0.18);
+  --cat-placement-text: #A7F3D0;
+  --cat-general-bg: rgba(154, 160, 195, 0.18);
+  --cat-general-text: #D1D5EB;
+
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-hover: 0 0 0 1px rgba(139, 140, 255, 0.35), 0 18px 40px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 0 28px rgba(139, 140, 255, 0.32);
+}

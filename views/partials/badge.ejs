@@ -1,0 +1,10 @@
+<%
+const cat = String(typeof category !== 'undefined' ? category : 'General').toLowerCase();
+let badgeClass = 'badge-general';
+if (cat === 'urgent' || cat === 'exam') badgeClass = 'badge-urgent';
+else if (cat === 'academic' || cat === 'doubt') badgeClass = 'badge-academic';
+else if (cat === 'event' || cat === 'discussion') badgeClass = 'badge-event';
+else if (cat === 'resource' || cat === 'study-group' || cat === 'notes') badgeClass = 'badge-resource';
+else if (cat === 'placement') badgeClass = 'badge-placement';
+%>
+<span class="badge rounded-pill px-2.5 py-1 <%= badgeClass %>"><%= typeof label !== 'undefined' ? label : (typeof category !== 'undefined' ? category : 'General') %></span>

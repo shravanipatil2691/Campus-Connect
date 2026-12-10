@@ -6,7 +6,17 @@
     <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
     <title><%= typeof title !== 'undefined' ? title : 'Campus Connect' %></title>
 
-    <!-- Theme Initialization Script (Prevents flash of wrong theme) -->
+    <!-- Inline Theme Initialization (Prevents flash of wrong theme) -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = saved || (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
     <script src="/js/theme.js"></script>
 
     <!-- Google Fonts -->
@@ -19,8 +29,10 @@
     <!-- Bootstrap Icons CDN -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
-    <!-- Custom Aurora Bento CSS -->
+    <!-- Design System Tokens & Styles -->
+    <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/animations.css">
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>

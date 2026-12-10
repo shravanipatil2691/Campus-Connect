@@ -1,0 +1,17 @@
+<% if (typeof pagination !== 'undefined' && pagination && pagination.totalPages > 1) { %>
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center gap-1">
+            <li class="page-item <%= pagination.currentPage <= 1 ? 'disabled' : '' %>">
+                <a class="page-link rounded-3" href="?page=<%= pagination.currentPage - 1 %><%= typeof querySuffix !== 'undefined' ? querySuffix : '' %>">Previous</a>
+            </li>
+            <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+                <li class="page-item <%= p === pagination.currentPage ? 'active' : '' %>">
+                    <a class="page-link rounded-3" href="?page=<%= p %><%= typeof querySuffix !== 'undefined' ? querySuffix : '' %>"><%= p %></a>
+                </li>
+            <% } %>
+            <li class="page-item <%= pagination.currentPage >= pagination.totalPages ? 'disabled' : '' %>">
+                <a class="page-link rounded-3" href="?page=<%= pagination.currentPage + 1 %><%= typeof querySuffix !== 'undefined' ? querySuffix : '' %>">Next</a>
+            </li>
+        </ul>
+    </nav>
+<% } %>
