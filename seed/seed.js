@@ -57,8 +57,15 @@ async function seed() {
             { name: 'Emma Davis', email: 'emma@campusconnect.edu', course: 'B.Tech', department: 'Electronics', year: 4, semester: 7 },
             { name: 'Noah Miller', email: 'noah@campusconnect.edu', course: 'BCA', department: 'Computer Science', year: 1, semester: 1 },
             { name: 'Olivia Wilson', email: 'olivia@campusconnect.edu', course: 'M.Tech', department: 'Information Technology', year: 1, semester: 1 },
-            { name: 'Ethan Taylor', email: 'ethan@campusconnect.edu', course: 'B.Tech', department: 'Mechanical', year: 3, semester: 5 },
-            { name: 'Ava Anderson', email: 'ava@campusconnect.edu', course: 'MBA', department: 'Business Admin', year: 2, semester: 3 }
+            { name: 'Ethan Taylor', email: 'ethan@campusconnect.edu', course: 'B.Tech', department: 'Electronics', year: 3, semester: 5 },
+            { name: 'Ava Anderson', email: 'ava@campusconnect.edu', course: 'B.Tech', department: 'Information Technology', year: 2, semester: 3 },
+            { name: 'Mason Thomas', email: 'mason@campusconnect.edu', course: 'B.Tech', department: 'Computer Science', year: 4, semester: 7 },
+            { name: 'Isabella Moore', email: 'isabella@campusconnect.edu', course: 'B.Tech', department: 'Electronics', year: 2, semester: 4 },
+            { name: 'Lucas Jackson', email: 'lucas@campusconnect.edu', course: 'B.Tech', department: 'Computer Science', year: 1, semester: 2 },
+            { name: 'Mia Martin', email: 'mia@campusconnect.edu', course: 'B.Tech', department: 'Information Technology', year: 3, semester: 6 },
+            { name: 'Elijah Lee', email: 'elijah@campusconnect.edu', course: 'B.Tech', department: 'Electronics', year: 3, semester: 5 },
+            { name: 'Charlotte Perez', email: 'charlotte@campusconnect.edu', course: 'B.Tech', department: 'Computer Science', year: 2, semester: 4 },
+            { name: 'James White', email: 'james@campusconnect.edu', course: 'B.Tech', department: 'Information Technology', year: 4, semester: 8 }
         ];
 
         const students = [];
@@ -105,12 +112,15 @@ async function seed() {
             'Sports Meet Registration Now Open for All Batches',
             'Hostel Fee Payment Reminder & Guidelines',
             'Guest Lecture on Quantum Computing Frontiers',
-            'Internship Fair 2026 - Company List Released'
+            'Internship Fair 2026 - Company List Released',
+            'Final Year Project Synopsis Submission Guidelines',
+            'Anti-Ragging Committee & Helpline Details',
+            'Summer Research Fellowship Applications Open'
         ];
 
         const notices = [];
         for (let i = 0; i < noticeTitles.length; i++) {
-            const isPinned = i === 0 || i === 4;
+            const isPinned = i === 0;
             const isUrgent = i === 0 || i === 1;
             const notice = await Notice.create({
                 title: noticeTitles[i],
@@ -162,16 +172,18 @@ async function seed() {
 
         console.log('Creating Study Hub Resources...');
         const subjects = ['Computer Networks', 'Operating Systems', 'Data Structures', 'Database Systems', 'Software Engineering'];
+        const departments = ['Computer Science', 'Information Technology', 'Electronics'];
         const types = ['pdf', 'ppt', 'note', 'link', 'image'];
         const statuses = ['approved', 'approved', 'approved', 'pending', 'rejected'];
 
         const resources = [];
-        for (let i = 1; i <= 20; i++) {
+        for (let i = 1; i <= 25; i++) {
             const status = statuses[(i - 1) % statuses.length];
             const resource = await Resource.create({
                 title: `Complete Study Material ${i} - ${subjects[(i - 1) % subjects.length]}`,
                 description: `Detailed chapter notes, exam cheat sheet, and past year questions for ${subjects[(i - 1) % subjects.length]}.`,
                 subject: subjects[(i - 1) % subjects.length],
+                department: departments[(i - 1) % departments.length],
                 semester: ((i - 1) % 6) + 1,
                 type: types[(i - 1) % types.length],
                 linkUrl: types[(i - 1) % types.length] === 'link' ? 'https://developer.mozilla.org' : '',
@@ -188,8 +200,8 @@ async function seed() {
         }
 
         console.log('Creating Community Posts & Comments...');
-        const topics = ['Academics', 'Tech', 'Career', 'General', 'Projects'];
-        for (let i = 1; i <= 15; i++) {
+        const topics = ['Doubt', 'Discussion', 'Study-group'];
+        for (let i = 1; i <= 12; i++) {
             const post = await Post.create({
                 title: `Discussion Topic #${i}: Best practices for ${topics[(i - 1) % topics.length]}`,
                 content: `What are your thoughts and experience regarding this topic? Share your tips and advice below so everyone can learn together!`,
