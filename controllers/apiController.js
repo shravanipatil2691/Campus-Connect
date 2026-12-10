@@ -38,10 +38,12 @@ exports.ajaxSearch = async (req, res) => {
         const regex = new RegExp(query, 'i');
         const results = [];
 
+        const noticeFilter = { $and: [Notice.visibleQuery(req.session.user), { title: regex }] };
+        const eventFilter = { $and: [Event.visibleQuery(req.session.user), { title: regex }] };
         const [notices, events, resources, posts] = await Promise.all([
-            Notice.find({ title: regex }).limit(5).lean(),
-            Event.find({ title: regex }).limit(5).lean(),
-            Resource.find({ status: 'approved', title: regex }).limit(5).lean(),
+            Notice.find(noticeFilter).limit(5).lean(),
+            Event.find(eventFilter).limit(5).lean(),
+            Resource.find({ ...Resource.approvedQuery(), title: regex }).limit(5).lean(),
             Post.find({ title: regex }).limit(5).lean()
         ]);
 
@@ -82,25 +84,37 @@ exports.toggleRSVP = async (req, res) => {
     try {
         const eventId = req.params.id;
         const userId = req.session.user._id;
-        const event = await Event.findById(eventId);
 
-        if (!event) return res.status(404).json({ success: false, message: 'Event not found' });
-
-        const index = event.attendees.indexOf(userId);
-        let isAttending = false;
-
-        if (index > -1) {
-            event.attendees.splice(index, 1);
-        } else {
-            if (event.attendees.length >= event.capacity) {
-                return res.json({ success: false, message: 'Event capacity reached' });
-            }
-            event.attendees.push(userId);
-            isAttending = true;
+        // Atomic cancel if user is already registered
+        const cancelled = await Event.findOneAndUpdate(
+            { _id: eventId, attendees: userId },
+            { $pull: { attendees: userId } },
+            { new: true }
+        );
+        if (cancelled) {
+            return res.json({ success: true, isAttending: false, count: cancelled.attendees.length });
         }
 
-        await event.save();
-        res.json({ success: true, isAttending, count: event.attendees.length });
+        // Atomic RSVP with race-safe capacity check (capacity 0 = unlimited)
+        const joined = await Event.findOneAndUpdate(
+            {
+                _id: eventId,
+                $or: [
+                    { capacity: 0 },
+                    { $expr: { $lt: [{ $size: '$attendees' }, '$capacity'] } }
+                ]
+            },
+            { $addToSet: { attendees: userId } },
+            { new: true }
+        );
+
+        if (!joined) {
+            const exists = await Event.exists({ _id: eventId });
+            if (!exists) return res.status(404).json({ success: false, message: 'Event not found' });
+            return res.json({ success: false, message: 'Event is full' });
+        }
+
+        res.json({ success: true, isAttending: true, count: joined.attendees.length });
     } catch (err) {
         res.status(500).json({ success: false, error: err.message });
     }

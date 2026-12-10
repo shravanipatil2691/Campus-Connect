@@ -133,3 +133,23 @@ exports.downloadResource = async (req, res) => {
         res.redirect('/resources');
     }
 };
+
+exports.deleteOwnResource = async (req, res) => {
+    try {
+        const resource = await Resource.findById(req.params.id);
+        if (!resource) {
+            req.flash('error_msg', 'Resource not found.');
+            return res.redirect('/profile');
+        }
+        const isOwner = resource.uploadedBy.toString() === req.session.user._id.toString();
+        if (!isOwner && req.session.user.role !== 'admin') {
+            return res.status(403).send('Forbidden');
+        }
+        await Resource.findByIdAndDelete(req.params.id);
+        req.flash('success_msg', 'Resource deleted.');
+        res.redirect('/profile');
+    } catch (err) {
+        req.flash('error_msg', 'Could not delete resource.');
+        res.redirect('/profile');
+    }
+};

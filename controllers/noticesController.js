@@ -4,18 +4,23 @@ const getPagination = require('../utils/pagination');
 exports.getNotices = async (req, res) => {
     try {
         const { category, search, sort, page = 1 } = req.query;
-        let query = {};
+        const baseFilter = Notice.visibleQuery(req.session ? req.session.user : null);
+        const conditions = [baseFilter];
 
         if (category && category !== 'All') {
-            query.category = category;
+            conditions.push({ category });
         }
 
         if (search) {
-            query.$or = [
-                { title: { $regex: search, $options: 'i' } },
-                { description: { $regex: search, $options: 'i' } }
-            ];
+            conditions.push({
+                $or: [
+                    { title: { $regex: search, $options: 'i' } },
+                    { description: { $regex: search, $options: 'i' } }
+                ]
+            });
         }
+
+        const query = conditions.length > 1 ? { $and: conditions } : baseFilter;
 
         let sortOption = { isPinned: -1, isUrgent: -1, createdAt: -1 };
         if (sort === 'deadline') sortOption = { deadline: 1 };
@@ -51,8 +56,14 @@ exports.getNotices = async (req, res) => {
 
 exports.getNoticeDetail = async (req, res) => {
     try {
-        const notice = await Notice.findByIdAndUpdate(
-            req.params.id,
+        const user = req.session ? req.session.user : null;
+        const isPrivileged = user && (user.role === 'admin' || user.role === 'faculty');
+        const filter = isPrivileged
+            ? { _id: req.params.id }
+            : { $and: [{ _id: req.params.id }, Notice.visibleQuery(user)] };
+
+        const notice = await Notice.findOneAndUpdate(
+            filter,
             { $inc: { views: 1 } },
             { new: true }
         ).populate('author', 'name email department');

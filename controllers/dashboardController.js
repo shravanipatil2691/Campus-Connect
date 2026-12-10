@@ -10,6 +10,9 @@ exports.getDashboard = async (req, res) => {
         const userId = req.session.user._id;
         const isAdmin = req.session.user.role === 'admin';
         const now = new Date();
+        const noticeVisible = Notice.visibleQuery(req.session.user);
+        const eventUpcoming = Event.upcomingQuery(req.session.user);
+        const resourceApproved = Resource.approvedQuery();
 
         const [
             currentUser,
@@ -28,32 +31,32 @@ exports.getDashboard = async (req, res) => {
                 .populate({ path: 'bookmarks.item', select: 'title category subject createdAt' })
                 .lean(),
             Notification.countDocuments({ user: userId, isRead: false }),
-            Event.countDocuments({ date: { $gte: now } }),
+            Event.countDocuments(eventUpcoming),
             Resource.countDocuments({ uploadedBy: userId }),
             isAdmin ? Resource.countDocuments({ status: 'pending' }) : Promise.resolve(0),
-            Notice.find()
+            Notice.find(noticeVisible)
                 .select('title description category isPinned isUrgent author createdAt')
                 .sort({ isPinned: -1, isUrgent: -1, createdAt: -1 })
                 .limit(5)
                 .populate('author', 'name')
                 .lean(),
-            Event.find({ date: { $gte: now } })
+            Event.find(eventUpcoming)
                 .select('title date time venue category attendees capacity')
                 .sort({ date: 1 })
                 .limit(4)
                 .lean(),
-            Notice.find({ deadline: { $gte: now } })
+            Notice.find({ $and: [noticeVisible, { deadline: { $gte: now } }] })
                 .select('title deadline')
                 .sort({ deadline: 1 })
                 .limit(3)
                 .lean(),
-            Resource.find({ status: 'approved' })
+            Resource.find(resourceApproved)
                 .select('title subject semester type downloads uploadedBy createdAt')
                 .sort({ createdAt: -1 })
                 .limit(4)
                 .populate('uploadedBy', 'name')
                 .lean(),
-            Event.find({ attendees: userId, date: { $gte: now } })
+            Event.find({ $and: [eventUpcoming, { attendees: userId }] })
                 .select('title date time venue')
                 .sort({ date: 1 })
                 .limit(4)

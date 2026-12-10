@@ -4,25 +4,30 @@ const generateICS = require('../utils/icsGenerator');
 exports.getEvents = async (req, res) => {
     try {
         const { tab = 'upcoming', category, search } = req.query;
-        let query = {};
+        const baseFilter = Event.visibleQuery(req.session ? req.session.user : null);
+        const conditions = [baseFilter];
 
         if (tab === 'upcoming') {
-            query.date = { $gte: new Date() };
+            conditions.push({ date: { $gte: new Date() } });
         } else if (tab === 'past') {
-            query.date = { $lt: new Date() };
+            conditions.push({ date: { $lt: new Date() } });
         }
 
         if (category && category !== 'All') {
-            query.category = category;
+            conditions.push({ category });
         }
 
         if (search) {
-            query.$or = [
-                { title: { $regex: search, $options: 'i' } },
-                { description: { $regex: search, $options: 'i' } },
-                { venue: { $regex: search, $options: 'i' } }
-            ];
+            conditions.push({
+                $or: [
+                    { title: { $regex: search, $options: 'i' } },
+                    { description: { $regex: search, $options: 'i' } },
+                    { venue: { $regex: search, $options: 'i' } }
+                ]
+            });
         }
+
+        const query = conditions.length > 1 ? { $and: conditions } : baseFilter;
 
         const events = await Event.find(query)
             .sort({ date: tab === 'upcoming' ? 1 : -1 })
@@ -45,7 +50,13 @@ exports.getEvents = async (req, res) => {
 
 exports.getEventDetail = async (req, res) => {
     try {
-        const event = await Event.findById(req.params.id)
+        const user = req.session ? req.session.user : null;
+        const isPrivileged = user && (user.role === 'admin' || user.role === 'faculty');
+        const filter = isPrivileged
+            ? { _id: req.params.id }
+            : { $and: [{ _id: req.params.id }, Event.visibleQuery(user)] };
+
+        const event = await Event.findOne(filter)
             .populate('author', 'name email')
             .populate('attendees', 'name avatar department');
 

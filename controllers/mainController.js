@@ -8,7 +8,11 @@ const { streamFromGridFS } = require('../utils/gridfs');
 
 exports.getLanding = async (req, res) => {
     try {
-        const now = new Date();
+        const noticeVisible = Notice.visibleQuery(null);
+        const eventVisible = Event.visibleQuery(null);
+        const eventUpcoming = Event.upcomingQuery(null);
+        const resourceApproved = Resource.approvedQuery();
+
         const [
             studentCount,
             noticeCount,
@@ -22,17 +26,17 @@ exports.getLanding = async (req, res) => {
             latestNotices,
             upcomingEvents
         ] = await Promise.all([
-            User.countDocuments({ role: 'student' }),
-            Notice.countDocuments(),
-            Resource.countDocuments({ status: 'approved' }),
-            Event.countDocuments(),
+            User.countDocuments({ role: 'student', isActive: true, isBlocked: { $ne: true } }),
+            Notice.countDocuments(noticeVisible),
+            Resource.countDocuments(resourceApproved),
+            Event.countDocuments(eventVisible),
             Group.countDocuments(),
-            Notice.findOne({ isUrgent: true }).sort({ createdAt: -1 }).lean(),
-            Notice.findOne().sort({ isPinned: -1, createdAt: -1 }).lean(),
-            Event.findOne({ date: { $gte: now } }).sort({ date: 1 }).lean(),
-            Resource.findOne({ status: 'approved' }).sort({ downloads: -1, createdAt: -1 }).lean(),
-            Notice.find().sort({ isPinned: -1, isUrgent: -1, createdAt: -1 }).limit(3).lean(),
-            Event.find({ date: { $gte: now } }).sort({ date: 1 }).limit(3).lean()
+            Notice.findOne({ $and: [noticeVisible, { isUrgent: true }] }).sort({ createdAt: -1 }).lean(),
+            Notice.findOne(noticeVisible).sort({ isPinned: -1, createdAt: -1 }).lean(),
+            Event.findOne(eventUpcoming).sort({ date: 1 }).lean(),
+            Resource.findOne(resourceApproved).sort({ downloads: -1, createdAt: -1 }).lean(),
+            Notice.find(noticeVisible).sort({ isPinned: -1, isUrgent: -1, createdAt: -1 }).limit(3).lean(),
+            Event.find(eventUpcoming).sort({ date: 1 }).limit(3).lean()
         ]);
 
         res.render('public/landing', {
