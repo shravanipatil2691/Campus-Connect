@@ -3,12 +3,15 @@ const SiteSetting = require('../models/SiteSetting');
 
 const isAuthenticated = (req, res, next) => {
     if (req.session && req.session.user) {
-        if (req.session.user.isActive === false) {
+        if (req.session.user.isActive === false || req.session.user.isBlocked === true) {
             req.session.destroy();
             if (req.session && typeof req.flash === 'function') req.flash('error_msg', 'Your account has been deactivated.');
             return res.redirect('/auth/login');
         }
         return next();
+    }
+    if (req.originalUrl.startsWith('/api/')) {
+        return res.status(401).json({ success: false, message: 'Authentication required.' });
     }
     if (req.session) {
         req.session.returnTo = req.originalUrl;
@@ -17,13 +20,23 @@ const isAuthenticated = (req, res, next) => {
     res.redirect('/auth/login');
 };
 
-const isAdmin = (req, res, next) => {
-    if (req.session && req.session.user && req.session.user.role === 'admin') {
+const requireRole = (...roles) => (req, res, next) => {
+    if (req.session && req.session.user && roles.includes(req.session.user.role)) {
         return next();
     }
-    if (req.session && typeof req.flash === 'function') req.flash('error_msg', 'Access denied. Administrator privileges required.');
-    res.redirect('/dashboard');
+    if (req.originalUrl.startsWith('/api/')) {
+        return res.status(403).json({ success: false, message: 'Forbidden: insufficient privileges.' });
+    }
+    return res.status(403).render('errors/500', {
+        title: '403 - Access Denied',
+        statusCode: 403,
+        errorTitle: 'Access Denied (403)',
+        errorMessage: 'You do not have permission to access this area.',
+        user: req.session && req.session.user ? req.session.user : null
+    });
 };
+
+const isAdmin = requireRole('admin');
 
 const isGuest = (req, res, next) => {
     if (req.session && req.session.user) {
@@ -94,6 +107,7 @@ const attachUser = async (req, res, next) => {
 module.exports = {
     isAuthenticated,
     isAdmin,
+    requireRole,
     isGuest,
     attachUser
 };

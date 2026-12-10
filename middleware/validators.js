@@ -29,7 +29,13 @@ exports.eventValidation = [
     body('title').trim().notEmpty().withMessage('Event title is required'),
     body('description').trim().notEmpty().withMessage('Description is required'),
     body('date').notEmpty().withMessage('Date is required'),
-    body('venue').notEmpty().withMessage('Venue is required')
+    body('venue').trim().notEmpty().withMessage('Venue is required')
+];
+
+exports.adminUserValidation = [
+    body('name').trim().notEmpty().withMessage('Name is required'),
+    body('email').trim().isEmail().normalizeEmail().withMessage('Valid email is required'),
+    body('password').isLength({ min: 6 }).withMessage('Temporary password must be at least 6 characters')
 ];
 
 exports.resourceValidation = [

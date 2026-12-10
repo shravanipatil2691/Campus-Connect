@@ -1,0 +1,35 @@
+<div class="container-fluid px-lg-4 py-4">
+    <%- include('../partials/breadcrumbs', { crumbs: [{ label: 'Admin', href: '/admin' }, { label: 'System Health' }] }) %>
+
+    <h2 class="fw-extrabold font-heading mb-4">Database & System Health</h2>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="surface-card p-4">
+                <div class="small text-muted fw-semibold mb-1">MongoDB Database Name</div>
+                <h4 class="fw-bold font-heading mb-0"><%= dbName %></h4>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="surface-card p-4">
+                <div class="small text-muted fw-semibold mb-1">Mongoose Connection State</div>
+                <h4 class="fw-bold font-heading mb-0">
+                    <span class="badge <%= readyState === 1 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' %>">
+                        <%= readyState === 1 ? 'Connected (1)' : `State ${readyState}` %>
+                    </span>
+                </h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <% Object.entries(counts || {}).forEach(([k, v]) => { %>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="surface-card p-3 text-center">
+                    <div class="h3 fw-extrabold mb-0" style="color: var(--text);"><%= v %></div>
+                    <div class="small text-muted text-capitalize"><%= k %></div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>

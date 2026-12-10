@@ -35,6 +35,9 @@
                                     <% } %>
                                 </td>
                                 <td>
+                                    <% if (r.filePath) { %>
+                                        <a href="/resources/<%= r._id %>/download" hx-boost="false" class="btn btn-sm btn-outline-primary rounded-pill px-2 me-1">Download</a>
+                                    <% } %>
                                     <% if (r.status === 'pending') { %>
                                         <form action="/admin/resources/<%= r._id %>/approve" method="POST" class="d-inline me-1">
                                             <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
@@ -42,6 +45,7 @@
                                         </form>
                                         <form action="/admin/resources/<%= r._id %>/reject" method="POST" class="d-inline me-1">
                                             <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                            <input type="text" name="reason" class="form-control form-control-sm d-inline-block w-auto me-1" placeholder="Rejection reason" style="max-width: 140px;">
                                             <button type="submit" class="btn btn-sm btn-warning rounded-pill px-3">Reject</button>
                                         </form>
                                     <% } %>

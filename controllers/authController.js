@@ -17,15 +17,15 @@ exports.postLogin = async (req, res) => {
     const { email, password, remember } = req.body;
     try {
         const user = await User.findOne({ email: email.toLowerCase() })
-            .select('name email password role course department avatar isActive')
+            .select('name email password role course department avatar isActive isBlocked')
             .lean();
         if (!user) {
             req.flash('error_msg', 'Invalid credentials.');
             return res.redirect('/auth/login');
         }
 
-        if (!user.isActive) {
-            req.flash('error_msg', 'Your account has been deactivated. Please contact administration.');
+        if (!user.isActive || user.isBlocked) {
+            req.flash('error_msg', 'Your account has been blocked or deactivated. Please contact administration.');
             return res.redirect('/auth/login');
         }
 

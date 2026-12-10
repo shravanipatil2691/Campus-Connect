@@ -1,0 +1,52 @@
+<div class="container-fluid px-lg-4 py-4">
+    <%- include('../partials/breadcrumbs', { crumbs: [{ label: 'Admin', href: '/admin' }, { label: 'Events', href: '/admin/events' }, { label: 'Attendees' }] }) %>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-extrabold font-heading mb-1"><%= event.title %> — Attendees</h2>
+            <p class="small text-muted mb-0">
+                Registered: <strong><%= event.attendees ? event.attendees.length : 0 %></strong> /
+                <%= event.capacity === 0 ? 'Unlimited' : event.capacity %>
+            </p>
+        </div>
+        <a href="/admin/events/<%= event._id %>/attendees/export" hx-boost="false" class="btn btn-aurora btn-sm">
+            <i class="bi bi-download me-1"></i> Export Attendees CSV
+        </a>
+    </div>
+
+    <div class="surface-card bento-card p-3">
+        <div class="table-responsive">
+            <table class="table table-aurora align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (event.attendees && event.attendees.length > 0) { %>
+                        <% event.attendees.forEach(a => { %>
+                            <tr>
+                                <td class="fw-semibold"><%= a.name %></td>
+                                <td class="small text-muted"><%= a.email %></td>
+                                <td class="small"><%= a.department || 'General' %></td>
+                                <td class="small">Sem <%= a.semester || 1 %></td>
+                                <td>
+                                    <form action="/admin/events/<%= event._id %>/attendees/<%= a._id %>/remove" method="POST" class="d-inline">
+                                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No attendees registered yet.</td></tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
