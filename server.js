@@ -19,6 +19,7 @@ const seedDemoUsers = require('./seed/demo-users');
 const {
     attachUser
 } = require('./middleware/auth');
+const csrfProtection = require('./middleware/csrf');
 
 const {
     notFoundHandler,
@@ -155,6 +156,9 @@ app.use(async (req, res, next) => {
 
 // Flash Messages
 app.use(flash());
+
+// CSRF Protection
+app.use(csrfProtection);
 
 // Attach Global User & App Variables
 app.use(attachUser);

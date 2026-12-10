@@ -35,11 +35,13 @@
                                 <td>
                                     <% if (u.role !== 'admin') { %>
                                         <form action="/admin/users/<%= u._id %>/toggle" method="POST" class="d-inline me-1">
+                                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                                             <button type="submit" class="btn btn-sm <%= u.isActive ? 'btn-outline-warning' : 'btn-outline-success' %> rounded-pill px-3">
                                                 <%= u.isActive ? 'Block' : 'Unblock' %>
                                             </button>
                                         </form>
                                         <form action="/admin/users/<%= u._id %>/delete" method="POST" class="d-inline">
+                                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                                             <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="return confirm('Delete user?')">Delete</button>
                                         </form>
                                     <% } %>

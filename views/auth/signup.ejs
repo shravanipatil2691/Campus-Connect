@@ -23,6 +23,7 @@
         </div>
 
         <form action="/auth/signup" method="POST" id="signupFormStepper">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
             <!-- Step 1: Basic Info -->
             <div class="form-step" data-step="0">
                 <h5 class="fw-bold font-heading mb-3"><i class="bi bi-person me-2 text-primary"></i> Step 1: Personal Details</h5>

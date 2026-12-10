@@ -8,6 +8,7 @@
                         <h3 class="fw-extrabold font-heading mb-0">Notifications Center</h3>
                     </div>
                     <form action="/notifications/mark-all" method="POST">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                         <button type="submit" class="btn btn-aurora-soft btn-sm"><i class="bi bi-check2-all me-1"></i> Mark All as Read</button>
                     </form>
                 </div>

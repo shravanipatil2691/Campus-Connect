@@ -2,7 +2,9 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-const storage = multer.diskStorage({
+const useLocalDisk = process.env.USE_LOCAL_UPLOADS === 'true' && !process.env.VERCEL;
+
+const diskStorage = multer.diskStorage({
     destination: (req, file, cb) => {
         let uploadFolder = 'public/uploads/resources';
         if (file.fieldname === 'avatar') uploadFolder = 'public/uploads/avatars';
@@ -20,22 +22,33 @@ const storage = multer.diskStorage({
     }
 });
 
-const fileFilter = (req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx|ppt|pptx|txt|zip/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype) || file.mimetype === 'application/octet-stream' || file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.mimetype === 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+// Use memoryStorage by default so uploads work on Vercel's read-only filesystem via GridFS.
+const storage = useLocalDisk ? diskStorage : multer.memoryStorage();
 
-    if (extname) {
+const ALLOWED_EXTENSIONS = /\.(pdf|docx|pptx|png|jpe?g)$/i;
+const ALLOWED_MIMETYPES = new Set([
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'image/png',
+    'image/jpeg',
+    'image/jpg'
+]);
+
+const fileFilter = (req, file, cb) => {
+    const extOk = ALLOWED_EXTENSIONS.test(path.extname(file.originalname).toLowerCase());
+    const mimeOk = ALLOWED_MIMETYPES.has(file.mimetype);
+
+    if (extOk && mimeOk) {
         return cb(null, true);
-    } else {
-        cb(new Error('Only document (PDF, DOC, PPT) and image files are allowed!'));
     }
+    return cb(new Error('Only PDF, DOCX, PPTX, PNG, and JPG files up to 10 MB are allowed.'));
 };
 
 const upload = multer({
-    storage: storage,
-    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
-    fileFilter: fileFilter
+    storage,
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter
 });
 
 module.exports = upload;

@@ -10,7 +10,8 @@
                     <p class="text-secondary-custom small">Share verified notes or document links with fellow students</p>
                 </div>
 
-                <form action="/resources/upload" method="POST" enctype="multipart/form-data">
+                <form action="/resources/upload?_csrf=<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                     <div class="form-floating mb-3">
                         <input type="text" name="title" class="form-control" id="rTitle" placeholder="Title" required>
                         <label for="rTitle">Resource Title</label>

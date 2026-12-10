@@ -7,6 +7,7 @@
         <p class="text-secondary-custom small mb-4">Enter your new secure password below</p>
 
         <form action="/auth/reset/<%= token %>" method="POST">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
             <div class="form-floating mb-3 text-start">
                 <input type="password" name="password" class="form-control" id="newPass" placeholder="New Password" required>
                 <label for="newPass">New Password</label>

@@ -7,6 +7,7 @@
         <p class="text-secondary-custom small mb-4">Enter your institutional email to receive a password reset link.</p>
 
         <form action="/auth/forgot" method="POST">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
             <div class="form-floating mb-3 text-start">
                 <input type="email" name="email" class="form-control" id="floatingEmail" placeholder="name@campusconnect.edu" required autocomplete="email">
                 <label for="floatingEmail">Institutional Email</label>

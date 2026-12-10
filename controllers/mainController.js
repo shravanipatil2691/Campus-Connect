@@ -2,26 +2,58 @@ const User = require('../models/User');
 const Notice = require('../models/Notice');
 const Resource = require('../models/Resource');
 const Event = require('../models/Event');
+const Group = require('../models/Group');
 const ContactMessage = require('../models/ContactMessage');
+const { streamFromGridFS } = require('../utils/gridfs');
 
 exports.getLanding = async (req, res) => {
     try {
-        const [studentCount, noticeCount, resourceCount, eventCount] = await Promise.all([
+        const now = new Date();
+        const [
+            studentCount,
+            noticeCount,
+            resourceCount,
+            eventCount,
+            groupCount,
+            latestUrgentNotice,
+            latestFallbackNotice,
+            nextEvent,
+            latestResource,
+            latestNotices,
+            upcomingEvents
+        ] = await Promise.all([
             User.countDocuments({ role: 'student' }),
             Notice.countDocuments(),
             Resource.countDocuments({ status: 'approved' }),
-            Event.countDocuments()
+            Event.countDocuments(),
+            Group.countDocuments(),
+            Notice.findOne({ isUrgent: true }).sort({ createdAt: -1 }).lean(),
+            Notice.findOne().sort({ isPinned: -1, createdAt: -1 }).lean(),
+            Event.findOne({ date: { $gte: now } }).sort({ date: 1 }).lean(),
+            Resource.findOne({ status: 'approved' }).sort({ downloads: -1, createdAt: -1 }).lean(),
+            Notice.find().sort({ isPinned: -1, isUrgent: -1, createdAt: -1 }).limit(3).lean(),
+            Event.find({ date: { $gte: now } }).sort({ date: 1 }).limit(3).lean()
         ]);
 
         res.render('public/landing', {
             title: 'Campus Connect - Your Campus, All In One Place',
-            stats: { studentCount, noticeCount, resourceCount, eventCount }
+            stats: { studentCount, noticeCount, resourceCount, eventCount, groupCount },
+            previewNotice: latestUrgentNotice || latestFallbackNotice || null,
+            previewEvent: nextEvent || null,
+            previewResource: latestResource || null,
+            latestNotices,
+            upcomingEvents
         });
     } catch (err) {
         console.error('Landing page error:', err);
         res.render('public/landing', {
             title: 'Campus Connect',
-            stats: { studentCount: 500, noticeCount: 120, resourceCount: 340, eventCount: 45 }
+            stats: { studentCount: 0, noticeCount: 0, resourceCount: 0, eventCount: 0, groupCount: 0 },
+            previewNotice: null,
+            previewEvent: null,
+            previewResource: null,
+            latestNotices: [],
+            upcomingEvents: []
         });
     }
 };
@@ -49,4 +81,15 @@ exports.postContact = async (req, res) => {
 
 exports.getStyleguide = (req, res) => {
     res.render('public/styleguide', { title: 'Component Styleguide & UI Library' });
+};
+
+exports.getFile = async (req, res, next) => {
+    try {
+        const streamed = await streamFromGridFS(req.params.id, res);
+        if (!streamed) {
+            return res.status(404).render('errors/404', { title: '404 - File Not Found' });
+        }
+    } catch (err) {
+        next(err);
+    }
 };

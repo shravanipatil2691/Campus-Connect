@@ -3,6 +3,7 @@ const Post = require('../models/Post');
 const Resource = require('../models/Resource');
 const Event = require('../models/Event');
 const bcrypt = require('bcrypt');
+const { uploadBufferToGridFS } = require('../utils/gridfs');
 
 exports.getProfile = async (req, res) => {
     try {
@@ -38,7 +39,11 @@ exports.updateProfile = async (req, res) => {
         if (bio !== undefined) user.bio = bio;
 
         if (req.file) {
-            user.avatar = '/uploads/avatars/' + req.file.filename;
+            if (req.file.buffer) {
+                user.avatar = await uploadBufferToGridFS(req.file.buffer, req.file.originalname, req.file.mimetype);
+            } else if (req.file.filename) {
+                user.avatar = '/uploads/avatars/' + req.file.filename;
+            }
         }
 
         await user.save();

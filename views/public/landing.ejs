@@ -60,20 +60,19 @@
                 <!-- Social Proof Row -->
                 <div class="d-flex align-items-center gap-3 pt-2">
                     <div class="d-flex align-items-center ms-2">
-                        <div class="avatar-pill border border-2 border-white ms-n2" style="width:34px; height:34px; font-size:0.8rem; background:#2563EB;">JD</div>
-                        <div class="avatar-pill border border-2 border-white ms-n2" style="width:34px; height:34px; font-size:0.8rem; background:#4F46E5;">AS</div>
-                        <div class="avatar-pill border border-2 border-white ms-n2" style="width:34px; height:34px; font-size:0.8rem; background:#06B6D4;">RK</div>
-                        <div class="avatar-pill border border-2 border-white ms-n2" style="width:34px; height:34px; font-size:0.8rem; background:#8B5CF6;">MK</div>
+                        <div class="avatar-pill border border-2 border-white ms-n2" style="width:34px; height:34px; font-size:0.8rem; background:#4F46E5;">CS</div>
+                        <div class="avatar-pill border border-2 border-white ms-n2" style="width:34px; height:34px; font-size:0.8rem; background:#7C3AED;">IT</div>
+                        <div class="avatar-pill border border-2 border-white ms-n2" style="width:34px; height:34px; font-size:0.8rem; background:#06B6D4;">EC</div>
                     </div>
                     <div class="small text-secondary-custom">
-                        Join <span class="fw-bold text-dark dark-text-light"><%= stats.studentCount || 1500 %>+</span> students already on campus
+                        <span class="fw-bold text-dark dark-text-light"><%= stats.studentCount %></span> <%= stats.studentCount === 1 ? 'student' : 'students' %> registered on campus
                     </div>
                 </div>
             </div>
 
-            <!-- Right Composed Interactive Product Preview (HTML frame) -->
+            <!-- Right Composed Interactive Product Preview (Live DB data) -->
             <div class="col-lg-6">
-                <div class="hero-preview-frame spotlight-card tilt-card">
+                <div class="hero-preview-frame spotlight-card tilt-card hero-float">
                     <!-- Frame Title Bar -->
                     <div class="d-flex align-items-center justify-content-between pb-3 border-bottom mb-3" style="border-color: var(--line) !important;">
                         <div class="d-flex gap-1.5">
@@ -81,58 +80,80 @@
                             <span class="rounded-circle bg-warning opacity-75" style="width:10px; height:10px;"></span>
                             <span class="rounded-circle bg-success opacity-75" style="width:10px; height:10px;"></span>
                         </div>
-                        <span class="small fw-bold text-muted font-heading" style="font-size:0.75rem;">campus-connect.internal/preview</span>
+                        <span class="small fw-bold text-muted font-heading" style="font-size:0.75rem;">Live Campus Feed</span>
                         <i class="bi bi-shield-check text-success small"></i>
                     </div>
 
                     <!-- Layered Preview Cards -->
                     <div class="d-flex flex-column gap-3">
-                        <!-- Mini Notice Card -->
+                        <!-- Live Latest Urgent / Pinned Notice -->
                         <div class="p-3 rounded-3 border bg-surface" style="background: var(--surface-2); border-color: var(--line) !important;">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="badge badge-exam"><i class="bi bi-exclamation-circle me-1"></i> Urgent Notice</span>
-                                <span class="small text-muted">Just Now</span>
-                            </div>
-                            <h6 class="fw-bold mb-1 fs-6">End Semester Examination Timetable 2026</h6>
-                            <p class="small text-secondary-custom mb-0 text-truncate">Final schedules published for Computer Science & IT streams...</p>
+                            <% if (previewNotice) { %>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge <%= previewNotice.isUrgent ? 'badge-exam' : 'badge-academic' %>">
+                                        <i class="bi bi-<%= previewNotice.isUrgent ? 'exclamation-circle' : 'megaphone' %> me-1"></i>
+                                        <%= previewNotice.isUrgent ? 'Urgent Notice' : previewNotice.category %>
+                                    </span>
+                                    <span class="small text-muted"><%= new Date(previewNotice.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %></span>
+                                </div>
+                                <h6 class="fw-bold mb-1 fs-6 text-truncate"><%= previewNotice.title %></h6>
+                                <p class="small text-secondary-custom mb-0 text-truncate"><%= previewNotice.description %></p>
+                            <% } else { %>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge badge-academic"><i class="bi bi-megaphone me-1"></i> Notices</span>
+                                </div>
+                                <h6 class="fw-bold mb-1 fs-6">No notices published yet</h6>
+                                <p class="small text-secondary-custom mb-0">Official announcements will appear here.</p>
+                            <% } %>
                         </div>
 
-                        <!-- Mini Event & Resource Split Grid -->
+                        <!-- Live Next Event & Top Resource Split Grid -->
                         <div class="row g-2">
                             <div class="col-6">
                                 <div class="p-2.5 rounded-3 border bg-surface h-100" style="background: var(--surface-2); border-color: var(--line) !important;">
-                                    <div class="d-flex align-items-center gap-2 mb-1">
-                                        <div class="bg-primary-subtle text-primary rounded px-2 py-1 fw-bold text-center" style="font-size: 0.75rem; line-height: 1;">
-                                            <div>OCT</div>
-                                            <div class="fs-6">24</div>
+                                    <% if (previewEvent) { %>
+                                        <% const evDate = new Date(previewEvent.date); %>
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <div class="bg-primary-subtle text-primary rounded px-2 py-1 fw-bold text-center" style="font-size: 0.75rem; line-height: 1;">
+                                                <div><%= evDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() %></div>
+                                                <div class="fs-6"><%= evDate.getDate() %></div>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="fw-bold small text-truncate"><%= previewEvent.title %></div>
+                                                <div class="text-muted text-truncate" style="font-size: 0.7rem;"><%= previewEvent.venue %></div>
+                                            </div>
                                         </div>
-                                        <div class="text-truncate">
-                                            <div class="fw-bold small text-truncate">Annual Hackathon</div>
-                                            <div class="text-muted" style="font-size: 0.7rem;">Main Auditorium</div>
-                                        </div>
-                                    </div>
+                                    <% } else { %>
+                                        <div class="fw-bold small">No upcoming events</div>
+                                        <div class="text-muted" style="font-size: 0.7rem;">Check back soon</div>
+                                    <% } %>
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="p-2.5 rounded-3 border bg-surface h-100" style="background: var(--surface-2); border-color: var(--line) !important;">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="icon-tile text-success p-1" style="width:32px; height:32px; font-size:1rem;"><i class="bi bi-file-earmark-pdf"></i></div>
-                                        <div class="text-truncate">
-                                            <div class="fw-bold small text-truncate">DSA Lecture Notes.pdf</div>
-                                            <div class="text-muted" style="font-size: 0.7rem;">2.4 MB • 140 DLs</div>
+                                    <% if (previewResource) { %>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="icon-tile text-success p-1" style="width:32px; height:32px; font-size:1rem;"><i class="bi bi-file-earmark-text"></i></div>
+                                            <div class="text-truncate">
+                                                <div class="fw-bold small text-truncate"><%= previewResource.title %></div>
+                                                <div class="text-muted text-truncate" style="font-size: 0.7rem;"><%= previewResource.subject %> • <%= previewResource.downloads || 0 %> DLs</div>
+                                            </div>
                                         </div>
-                                    </div>
+                                    <% } else { %>
+                                        <div class="fw-bold small">Study Hub</div>
+                                        <div class="text-muted" style="font-size: 0.7rem;">Upload & share notes</div>
+                                    <% } %>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Mini Stats Bar -->
+                        <!-- Live Summary Bar -->
                         <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 small">
                             <div class="d-flex align-items-center gap-2">
                                 <i class="bi bi-check-circle-fill"></i>
-                                <span class="fw-semibold">All systems online</span>
+                                <span class="fw-semibold">Live Campus Portal</span>
                             </div>
-                            <span class="badge bg-primary text-white rounded-pill">99.9% Uptime</span>
+                            <span class="badge bg-primary text-white rounded-pill"><%= stats.noticeCount %> Notices • <%= stats.eventCount %> Events</span>
                         </div>
                     </div>
                 </div>
@@ -141,7 +162,7 @@
     </div>
 </div>
 
-<!-- 2. Live Stats Strip (Overlapping edge, count-up animation, SVG sparklines) -->
+<!-- 2. Live Stats Strip (Overlapping edge, count-up animation) -->
 <div class="container mb-5" style="margin-top: -3.5rem; position: relative; z-index: 10;">
     <div class="row g-3 p-3 rounded-4 spotlight-card" style="background: var(--surface); border: 1px solid var(--line-strong); box-shadow: var(--shadow-hover);">
         <!-- Stat Tile 1 -->
@@ -151,8 +172,8 @@
                     <i class="bi bi-people-fill"></i>
                 </div>
                 <div>
-                    <h3 class="fw-extrabold mb-0 text-primary counter" data-target="<%= stats.studentCount || 1500 %>">0</h3>
-                    <div class="small text-muted fw-semibold">Active Students</div>
+                    <h3 class="fw-extrabold mb-0 text-primary counter" data-target="<%= stats.studentCount %>">0</h3>
+                    <div class="small text-muted fw-semibold">Registered Students</div>
                 </div>
             </div>
         </div>
@@ -163,7 +184,7 @@
                     <i class="bi bi-megaphone-fill"></i>
                 </div>
                 <div>
-                    <h3 class="fw-extrabold mb-0 text-indigo counter" data-target="<%= stats.noticeCount || 120 %>">0</h3>
+                    <h3 class="fw-extrabold mb-0 text-indigo counter" data-target="<%= stats.noticeCount %>">0</h3>
                     <div class="small text-muted fw-semibold">Official Notices</div>
                 </div>
             </div>
@@ -175,7 +196,7 @@
                     <i class="bi bi-folder-fill"></i>
                 </div>
                 <div>
-                    <h3 class="fw-extrabold mb-0 text-cyan counter" data-target="<%= stats.resourceCount || 450 %>">0</h3>
+                    <h3 class="fw-extrabold mb-0 text-cyan counter" data-target="<%= stats.resourceCount %>">0</h3>
                     <div class="small text-muted fw-semibold">Study Resources</div>
                 </div>
             </div>
@@ -187,7 +208,7 @@
                     <i class="bi bi-calendar-event-fill"></i>
                 </div>
                 <div>
-                    <h3 class="fw-extrabold mb-0 counter" style="color: var(--violet-accent);" data-target="<%= stats.eventCount || 85 %>">0</h3>
+                    <h3 class="fw-extrabold mb-0 counter" style="color: var(--violet-accent);" data-target="<%= stats.eventCount %>">0</h3>
                     <div class="small text-muted fw-semibold">Campus Events</div>
                 </div>
             </div>
@@ -268,7 +289,7 @@
                 <div class="avatar-pill" style="width:32px; height:32px; font-size:0.75rem;">AI</div>
                 <div class="avatar-pill" style="width:32px; height:32px; font-size:0.75rem; background:#4F46E5;">CS</div>
                 <div class="avatar-pill" style="width:32px; height:32px; font-size:0.75rem; background:#06B6D4;">EC</div>
-                <span class="small fw-semibold text-muted ms-1">+40 groups</span>
+                <span class="small fw-semibold text-muted ms-1"><%= stats.groupCount %> active <%= stats.groupCount === 1 ? 'group' : 'groups' %></span>
             </div>
         </div>
     </div>

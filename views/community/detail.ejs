@@ -20,6 +20,7 @@
 
                 <% if (user && (user._id.toString() === post.author._id.toString() || user.role === 'admin')) { %>
                     <form action="/community/<%= post._id %>/delete" method="POST" class="d-inline mb-4">
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                         <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="return confirm('Delete this post?')">
                             <i class="bi bi-trash me-1"></i> Delete Post
                         </button>
@@ -32,6 +33,7 @@
 
                 <!-- Comment Form -->
                 <form action="/community/<%= post._id %>/comment" method="POST" class="mb-4">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                     <div class="form-floating mb-2">
                         <textarea name="content" class="form-control" id="cInput" style="height: 90px;" placeholder="Write a comment..." required></textarea>
                         <label for="cInput">Write a comment...</label>

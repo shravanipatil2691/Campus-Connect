@@ -106,6 +106,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 4. Global AJAX Handlers (Bookmark, RSVP, Like, Copy Link)
+    const getCsrfToken = () => {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute('content') : '';
+    };
+
     document.addEventListener('click', async (e) => {
         // Bookmark Toggle Button
         const bookmarkBtn = e.target.closest('.btn-bookmark');
@@ -113,7 +118,10 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const id = bookmarkBtn.getAttribute('data-id');
             try {
-                const res = await fetch(`/api/bookmark/${id}`, { method: 'POST' });
+                const res = await fetch(`/api/bookmark/${id}`, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-Token': getCsrfToken() }
+                });
                 const data = await res.json();
                 if (data.success) {
                     const icon = bookmarkBtn.querySelector('i');
@@ -133,7 +141,10 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const id = rsvpBtn.getAttribute('data-id');
             try {
-                const res = await fetch(`/api/rsvp/${id}`, { method: 'POST' });
+                const res = await fetch(`/api/rsvp/${id}`, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-Token': getCsrfToken() }
+                });
                 const data = await res.json();
                 if (data.success) {
                     if (data.isAttending) {
@@ -158,7 +169,10 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const id = likeBtn.getAttribute('data-id');
             try {
-                const res = await fetch(`/community/like/${id}`, { method: 'POST' });
+                const res = await fetch(`/community/like/${id}`, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-Token': getCsrfToken() }
+                });
                 const data = await res.json();
                 if (data.success) {
                     const icon = likeBtn.querySelector('i');

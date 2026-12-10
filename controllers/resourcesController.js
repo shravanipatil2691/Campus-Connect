@@ -1,6 +1,7 @@
 const path = require('path');
 const Resource = require('../models/Resource');
 const getPagination = require('../utils/pagination');
+const { uploadBufferToGridFS, streamFromGridFS } = require('../utils/gridfs');
 
 exports.getResources = async (req, res) => {
     try {
@@ -61,9 +62,13 @@ exports.postUpload = async (req, res) => {
         let size = 0;
 
         if (req.file) {
-            filePath = '/uploads/resources/' + req.file.filename;
             originalName = req.file.originalname;
             size = req.file.size;
+            if (req.file.buffer) {
+                filePath = await uploadBufferToGridFS(req.file.buffer, originalName, req.file.mimetype);
+            } else if (req.file.filename) {
+                filePath = '/uploads/resources/' + req.file.filename;
+            }
         }
 
         await Resource.create({
@@ -107,8 +112,14 @@ exports.downloadResource = async (req, res) => {
         }
 
         if (resource.filePath) {
-            const absolutePath = path.join(__dirname, '..', 'public', resource.filePath);
-            return res.download(absolutePath, resource.originalName || 'download');
+            if (resource.filePath.startsWith('/files/')) {
+                const fileId = resource.filePath.replace('/files/', '');
+                const streamed = await streamFromGridFS(fileId, res, resource.originalName || 'download');
+                if (streamed) return;
+            } else {
+                const absolutePath = path.join(__dirname, '..', 'public', resource.filePath);
+                return res.download(absolutePath, resource.originalName || 'download');
+            }
         }
 
         req.flash('error_msg', 'No valid file download path found.');

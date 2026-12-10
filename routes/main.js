@@ -7,5 +7,6 @@ router.get('/about', mainController.getAbout);
 router.get('/contact', mainController.getContact);
 router.post('/contact', mainController.postContact);
 router.get('/styleguide', mainController.getStyleguide);
+router.get('/files/:id', mainController.getFile);
 
 module.exports = router;

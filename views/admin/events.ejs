@@ -31,6 +31,7 @@
                                 <td><span class="badge badge-event"><%= e.attendees ? e.attendees.length : 0 %> / <%= e.capacity %></span></td>
                                 <td>
                                     <form action="/admin/events/<%= e._id %>/delete" method="POST" class="d-inline">
+                                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                                         <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="return confirm('Delete event?')">Delete</button>
                                     </form>
                                 </td>
@@ -50,6 +51,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content bento-card p-4 border-0">
             <form action="/admin/events" method="POST">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                 <div class="modal-header border-bottom pb-3 mb-3" style="border-color: var(--line) !important;">
                     <h5 class="modal-title fw-extrabold font-heading">Create Campus Event</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

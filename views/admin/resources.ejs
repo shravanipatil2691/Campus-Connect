@@ -37,13 +37,16 @@
                                 <td>
                                     <% if (r.status === 'pending') { %>
                                         <form action="/admin/resources/<%= r._id %>/approve" method="POST" class="d-inline me-1">
+                                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                                             <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">Approve</button>
                                         </form>
                                         <form action="/admin/resources/<%= r._id %>/reject" method="POST" class="d-inline me-1">
+                                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                                             <button type="submit" class="btn btn-sm btn-warning rounded-pill px-3">Reject</button>
                                         </form>
                                     <% } %>
                                     <form action="/admin/resources/<%= r._id %>/delete" method="POST" class="d-inline">
+                                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                                         <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="return confirm('Delete resource?')">Delete</button>
                                     </form>
                                 </td>

@@ -11,6 +11,7 @@
                 </div>
 
                 <form action="/admin/settings" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
                     <div class="form-check form-switch mb-4 p-3 rounded-3 bg-surface-2 border border-hairline d-flex align-items-center justify-content-between">
                         <label class="form-check-label fw-bold text-dark dark-text-light mb-0" for="annSwitch">Enable Announcement Banner</label>
                         <input type="checkbox" name="enabled" class="form-check-input ms-0" style="width: 2.5rem; height: 1.25rem;" id="annSwitch" <%= announcement.enabled ? 'checked' : '' %>>
