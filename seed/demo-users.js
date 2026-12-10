@@ -24,6 +24,15 @@ async function seedDemoUsers() {
             year: 3,
             semester: 5,
             bio: 'Hello! I am a student in Computer Science.'
+        },
+        {
+            name: 'Dr. Priya Sharma',
+            email: 'faculty@campusconnect.edu',
+            password: 'password123',
+            role: 'faculty',
+            course: 'Faculty',
+            department: 'Computer Science',
+            bio: 'Associate Professor in Computer Science.'
         }
     ];
 

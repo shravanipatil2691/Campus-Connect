@@ -48,6 +48,19 @@ async function seed() {
             isActive: true
         });
 
+        console.log('Creating Faculty account...');
+        const facultyPassword = await bcrypt.hash('password123', 10);
+        await User.create({
+            name: 'Dr. Priya Sharma',
+            email: 'faculty@campusconnect.edu',
+            password: facultyPassword,
+            role: 'faculty',
+            department: 'Computer Science',
+            course: 'Faculty',
+            bio: 'Associate Professor in Computer Science.',
+            isActive: true
+        });
+
         console.log('Creating Student accounts...');
         const studentPassword = await bcrypt.hash('password123', 10);
         const studentData = [
@@ -112,10 +125,7 @@ async function seed() {
             'Sports Meet Registration Now Open for All Batches',
             'Hostel Fee Payment Reminder & Guidelines',
             'Guest Lecture on Quantum Computing Frontiers',
-            'Internship Fair 2026 - Company List Released',
-            'Final Year Project Synopsis Submission Guidelines',
-            'Anti-Ragging Committee & Helpline Details',
-            'Summer Research Fellowship Applications Open'
+            'Internship Fair 2026 - Company List Released'
         ];
 
         const notices = [];
@@ -142,19 +152,18 @@ async function seed() {
             'Annual Cultural Night & Concert',
             'Career Guidance & Resume Review',
             'Open Source Contribution Drive',
-            'Inter-College Football Tournament',
             'Cloud Architecture Bootcamp',
-            'Cybersecurity CTF Competition',
             'Entrepreneurship & Startup Pitch',
             'Alumni Meet & Networking Lunch'
         ];
 
         const events = [];
         for (let i = 0; i < eventTitles.length; i++) {
-            const isPast = i >= 8;
-            const eventDate = isPast 
+            const isPast = i >= 6;
+            const eventDate = isPast
                 ? new Date(Date.now() - (i + 1) * 3 * 24 * 60 * 60 * 1000)
                 : new Date(Date.now() + (i + 1) * 4 * 24 * 60 * 60 * 1000);
+            const nearCap = i === 0;
 
             const event = await Event.create({
                 title: eventTitles[i],
@@ -162,8 +171,8 @@ async function seed() {
                 category: i % 2 === 0 ? 'Workshop' : 'Cultural',
                 date: eventDate,
                 time: '10:00 AM - 04:00 PM',
-                venue: `Auditorium Hall ${ (i % 3) + 1 }, Main Campus`,
-                capacity: 50 + (i * 10),
+                venue: `Auditorium Hall ${(i % 3) + 1}, Main Campus`,
+                capacity: nearCap ? 4 : 50 + (i * 10),
                 attendees: [students[0]._id, students[1]._id, students[2]._id],
                 author: admin._id
             });
@@ -177,8 +186,8 @@ async function seed() {
         const statuses = ['approved', 'approved', 'approved', 'pending', 'rejected'];
 
         const resources = [];
-        for (let i = 1; i <= 25; i++) {
-            const status = statuses[(i - 1) % statuses.length];
+        for (let i = 1; i <= 23; i++) {
+            const status = i > 20 ? 'pending' : 'approved';
             const resource = await Resource.create({
                 title: `Complete Study Material ${i} - ${subjects[(i - 1) % subjects.length]}`,
                 description: `Detailed chapter notes, exam cheat sheet, and past year questions for ${subjects[(i - 1) % subjects.length]}.`,
@@ -201,7 +210,7 @@ async function seed() {
 
         console.log('Creating Community Posts & Comments...');
         const topics = ['Doubt', 'Discussion', 'Study-group'];
-        for (let i = 1; i <= 12; i++) {
+        for (let i = 1; i <= 10; i++) {
             const post = await Post.create({
                 title: `Discussion Topic #${i}: Best practices for ${topics[(i - 1) % topics.length]}`,
                 content: `What are your thoughts and experience regarding this topic? Share your tips and advice below so everyone can learn together!`,
