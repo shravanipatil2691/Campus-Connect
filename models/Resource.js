@@ -4,6 +4,7 @@ const resourceSchema = new mongoose.Schema({
     title: { type: String, required: true, trim: true },
     description: { type: String, required: true },
     subject: { type: String, required: true },
+    department: { type: String, default: 'General' },
     semester: { type: Number, required: true },
     type: { type: String, enum: ['note', 'pdf', 'ppt', 'image', 'link'], required: true },
     filePath: { type: String, default: '' },

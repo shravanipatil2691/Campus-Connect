@@ -12,6 +12,7 @@ const noticeSchema = new mongoose.Schema({
         originalName: { type: String, default: '' }
     },
     author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     views: { type: Number, default: 0 }
 }, { timestamps: true });
 

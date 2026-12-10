@@ -207,4 +207,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { threshold: 0.15 });
 
     document.querySelectorAll('.reveal-on-scroll').forEach(el => revealObserver.observe(el));
+
+    // 6. Notification Bell Polling (every 60s) & Mark-as-read on open
+    const bellBtn = document.getElementById('navbarBellBtn');
+    const unreadBadge = document.getElementById('navbarUnreadBadge');
+    if (bellBtn && unreadBadge) {
+        let lastUnread = unreadBadge.classList.contains('d-none') ? 0 : 1;
+        setInterval(async () => {
+            try {
+                const res = await fetch('/api/notifications');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data.success) return;
+                if (data.unreadCount > 0) {
+                    unreadBadge.classList.remove('d-none');
+                    if (data.unreadCount > lastUnread && window.triggerBellShake) {
+                        window.triggerBellShake();
+                    }
+                } else {
+                    unreadBadge.classList.add('d-none');
+                }
+                lastUnread = data.unreadCount;
+            } catch (err) {}
+        }, 60000);
+
+        bellBtn.addEventListener('click', async () => {
+            if (unreadBadge.classList.contains('d-none')) return;
+            try {
+                await fetch('/api/notifications/read-all', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-Token': getCsrfToken() }
+                });
+                unreadBadge.classList.add('d-none');
+                lastUnread = 0;
+            } catch (err) {}
+        });
+    }
 });

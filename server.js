@@ -170,6 +170,7 @@ app.use('/dashboard', dashboardRoutes);
 app.use('/notices', noticesRoutes);
 app.use('/events', eventsRoutes);
 app.use('/resources', resourcesRoutes);
+app.use('/study-hub', resourcesRoutes);
 app.use('/community', communityRoutes);
 app.use('/groups', groupsRoutes);
 app.use('/profile', profileRoutes);

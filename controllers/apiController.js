@@ -4,6 +4,29 @@ const Resource = require('../models/Resource');
 const Post = require('../models/Post');
 const User = require('../models/User');
 const Group = require('../models/Group');
+const Notification = require('../models/Notification');
+
+exports.getNotifications = async (req, res) => {
+    try {
+        const userId = req.session.user._id;
+        const [unreadCount, notifications] = await Promise.all([
+            Notification.countDocuments({ user: userId, isRead: false }),
+            Notification.find({ user: userId }).sort({ createdAt: -1 }).limit(5).lean()
+        ]);
+        res.json({ success: true, unreadCount, notifications });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+};
+
+exports.markNotificationsRead = async (req, res) => {
+    try {
+        await Notification.updateMany({ user: req.session.user._id, isRead: false }, { $set: { isRead: true } });
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+};
 
 exports.ajaxSearch = async (req, res) => {
     try {
@@ -16,10 +39,10 @@ exports.ajaxSearch = async (req, res) => {
         const results = [];
 
         const [notices, events, resources, posts] = await Promise.all([
-            Notice.find({ title: regex }).limit(3),
-            Event.find({ title: regex }).limit(3),
-            Resource.find({ status: 'approved', title: regex }).limit(3),
-            Post.find({ title: regex }).limit(3)
+            Notice.find({ title: regex }).limit(5).lean(),
+            Event.find({ title: regex }).limit(5).lean(),
+            Resource.find({ status: 'approved', title: regex }).limit(5).lean(),
+            Post.find({ title: regex }).limit(5).lean()
         ]);
 
         notices.forEach(n => results.push({ title: n.title, type: 'Notice', url: `/notices/${n._id}`, snippet: n.description.substring(0, 60) }));

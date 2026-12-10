@@ -76,13 +76,11 @@
 
                         <!-- Notification Dropdown Preview -->
                         <div class="dropdown">
-                            <button class="btn btn-theme-toggle position-relative border-0" data-bs-toggle="dropdown" aria-label="Notifications">
-                                <i class="bi bi-bell"></i>
-                                <% if (typeof unreadCount !== 'undefined' && unreadCount > 0) { %>
-                                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle border border-white">
-                                        <span class="urgent-pulse"></span>
-                                    </span>
-                                <% } %>
+                            <button id="navbarBellBtn" class="btn btn-theme-toggle position-relative border-0" data-bs-toggle="dropdown" aria-label="Notifications">
+                                <i id="navbarBellIcon" class="bi bi-bell"></i>
+                                <span id="navbarUnreadBadge" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle border border-white <%= (typeof unreadCount !== 'undefined' && unreadCount > 0) ? '' : 'd-none' %>">
+                                    <span class="urgent-pulse"></span>
+                                </span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2 rounded-4 mt-2" style="width: 300px;">
                                 <li class="d-flex justify-content-between align-items-center px-3 py-2">

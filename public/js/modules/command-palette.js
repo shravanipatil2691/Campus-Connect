@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             debounceTimer = setTimeout(() => {
                 fetchSearchResults(query);
-            }, 200);
+            }, 250);
         });
 
         input.addEventListener('keydown', (e) => {
