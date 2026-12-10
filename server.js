@@ -92,21 +92,24 @@ app.set('layout', 'partials/layout');
 let sessionMiddleware = null;
 let demoSeedPromise = null;
 
+const User = require('./models/User');
 const isDemoMode = () => String(process.env.DEMO_MODE || '').trim().toLowerCase() === 'true';
 
 app.use(async (req, res, next) => {
     try {
         await connectDB();
 
-        if (isDemoMode()) {
-            if (!demoSeedPromise) {
-                demoSeedPromise = seedDemoUsers().catch((error) => {
-                    demoSeedPromise = null;
-                    throw error;
-                });
-            }
-            await demoSeedPromise;
+        if (!demoSeedPromise) {
+            demoSeedPromise = (async () => {
+                if (isDemoMode() || (await User.estimatedDocumentCount()) === 0) {
+                    await seedDemoUsers();
+                }
+            })().catch((error) => {
+                demoSeedPromise = null;
+                throw error;
+            });
         }
+        await demoSeedPromise;
 
         if (!sessionMiddleware) {
             if (!process.env.SESSION_SECRET) {
