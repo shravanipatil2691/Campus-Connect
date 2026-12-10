@@ -123,6 +123,7 @@ app.use(async (req, res, next) => {
 
     } catch (error) {
         console.error('Application initialization error:', error);
+        error.statusCode = 503;
         return next(error);
     }
 });

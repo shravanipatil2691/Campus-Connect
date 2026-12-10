@@ -441,6 +441,10 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
   border-color: var(--line-strong);
 }
 
+.auth-card:hover {
+  transform: none;
+}
+
 .bento-card > * {
   position: relative;
   z-index: 2;
@@ -513,11 +517,17 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
   position: relative;
   overflow: hidden;
   cursor: pointer;
+  box-sizing: border-box;
+  transform: none;
 }
 
 .btn-aurora:hover {
-  box-shadow: 0 8px 24px rgba(37,99,235,0.38);
+  box-shadow: 0 4px 16px rgba(37,99,235,0.25);
   opacity: 0.96;
+}
+
+.btn-aurora:active {
+  transform: none;
 }
 
 .btn-aurora-secondary {
@@ -534,12 +544,18 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
   gap: 0.5rem;
   text-decoration: none;
   cursor: pointer;
+  box-sizing: border-box;
+  transform: none;
 }
 
 .btn-aurora-secondary:hover {
   border-color: var(--primary);
   color: var(--primary) !important;
   background: var(--surface-2);
+}
+
+.btn-aurora-secondary:active {
+  transform: none;
 }
 
 .btn-aurora-soft {
@@ -553,11 +569,22 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  box-sizing: border-box;
+  transform: none;
 }
 .btn-aurora-soft:hover {
   background: rgba(37,99,235,0.12);
   border-color: rgba(37,99,235,0.25);
   color: var(--primary-600) !important;
+}
+
+.btn-aurora-soft:active {
+  transform: none;
+}
+
+.btn:active,
+button:active {
+  transform: none;
 }
 
 /* Floating Form Inputs */
