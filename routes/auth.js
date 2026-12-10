@@ -17,6 +17,6 @@ router.post('/forgot', isGuest, authLimiter, authController.postForgot);
 router.get('/reset/:token', isGuest, authController.getReset);
 router.post('/reset/:token', isGuest, authController.postReset);
 
-router.all('/logout', isAuthenticated, authController.logout);
+router.all('/logout', authController.logout);
 
 module.exports = router;

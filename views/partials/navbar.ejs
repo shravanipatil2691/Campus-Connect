@@ -98,13 +98,13 @@
                 </div>
 
                 <!-- Right Side Actions -->
-                <div class="d-flex align-items-center gap-2 ms-auto mt-2 mt-lg-0">
+                <div class="d-flex align-items-center gap-2 ms-auto mt-2 mt-lg-0 flex-nowrap flex-shrink-0">
                     <% if (user) { %>
                         <!-- Command Palette Trigger Button -->
-                        <button type="button" class="search-trigger-btn" id="searchTrigger" title="Search (Ctrl+K or /)">
+                        <button type="button" class="search-trigger-btn" id="searchTrigger" title="Search (Ctrl+K or /)" aria-label="Search">
                             <i class="bi bi-search"></i>
-                            <span class="d-none d-xl-inline me-1">Search...</span>
-                            <span class="kbd-badge">Ctrl K</span>
+                            <span class="d-none d-xxl-inline ms-1">Search...</span>
+                            <span class="kbd-badge d-none d-xl-inline ms-1">Ctrl K</span>
                         </button>
 
                         <!-- Theme Switcher Button -->
@@ -134,11 +134,11 @@
                         </div>
 
                         <!-- User Profile Dropdown -->
-                        <div class="dropdown ms-1 d-flex align-items-center gap-2">
+                        <div class="dropdown d-flex align-items-center gap-2">
                             <% if (user.role === 'admin') { %>
-                                <span class="badge rounded-pill badge-urgent d-none d-sm-inline-block" style="font-size: 0.68rem;">ADMIN</span>
+                                <span class="badge rounded-pill badge-urgent d-none d-xl-inline-block" style="font-size: 0.68rem;">ADMIN</span>
                             <% } else if (user.role === 'faculty') { %>
-                                <span class="badge rounded-pill badge-placement d-none d-sm-inline-block" style="font-size: 0.68rem;">FACULTY</span>
+                                <span class="badge rounded-pill badge-placement d-none d-xl-inline-block" style="font-size: 0.68rem;">FACULTY</span>
                             <% } %>
                             <button type="button" id="profileDropdownBtn" class="btn p-0 border-0 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="User Profile">
                                 <div class="avatar-pill">
@@ -157,17 +157,22 @@
                                 <li><a class="dropdown-item rounded-3 py-2" href="/profile"><i class="bi bi-person me-2 text-primary"></i> My Profile</a></li>
                                 <li><a class="dropdown-item rounded-3 py-2" href="/profile#bookmarks"><i class="bi bi-bookmark me-2 text-warning"></i> Saved Bookmarks</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item rounded-3 py-2 text-danger" href="/auth/logout" hx-boost="false"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2 text-danger fw-semibold" href="/auth/logout" hx-boost="false"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
                             </ul>
                         </div>
+
+                        <!-- Direct Visible Sign Out Button -->
+                        <a href="/auth/logout" hx-boost="false" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 d-inline-flex align-items-center gap-1 flex-shrink-0" title="Sign Out" aria-label="Sign Out">
+                            <i class="bi bi-box-arrow-right"></i><span class="d-none d-xxl-inline">Sign Out</span>
+                        </a>
                     <% } else { %>
                         <!-- Theme Toggle for Guests -->
-                        <button type="button" class="btn-theme-toggle me-2" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                        <button type="button" class="btn-theme-toggle me-1" onclick="toggleTheme()" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
                             <i class="bi bi-sun-fill d-none-dark"></i>
                             <i class="bi bi-moon-stars-fill d-none-light"></i>
                         </button>
-                        <a href="/auth/login" class="btn btn-aurora-soft px-3 py-2">Sign In</a>
-                        <a href="/auth/signup" class="btn btn-aurora px-4 py-2">Get Started</a>
+                        <a href="/auth/login" class="btn btn-aurora-soft px-3 py-2 text-nowrap">Sign In</a>
+                        <a href="/auth/signup" class="btn btn-aurora px-4 py-2 text-nowrap">Get Started</a>
                     <% } %>
                 </div>
             </div>

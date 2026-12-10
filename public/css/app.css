@@ -199,7 +199,17 @@ a, button, .btn {
 }
 
 .navbar-glass {
+  max-width: 1380px;
+  width: 100%;
   transition: padding 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.search-trigger-btn,
+.kbd-badge,
+.btn-theme-toggle,
+.avatar-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .navbar-glass.scrolled {
@@ -219,11 +229,11 @@ a, button, .btn {
 .nav-link-aurora {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0.45rem 0.78rem;
+  gap: 5px;
+  padding: 0.4rem 0.62rem;
   border-radius: var(--radius-pill);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--text-2);
   text-decoration: none;
   transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
