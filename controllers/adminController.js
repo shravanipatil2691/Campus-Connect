@@ -781,6 +781,23 @@ exports.getHealth = async (req, res) => {
     });
 };
 
+exports.resetDemoData = async (req, res) => {
+    if (String(process.env.DEMO_MODE || '').trim().toLowerCase() !== 'true') {
+        req.flash('error_msg', 'Demo reset is only available when DEMO_MODE=true.');
+        return res.redirect('/admin');
+    }
+    try {
+        const seedDemoUsers = require('../seed/demo-users');
+        await seedDemoUsers({ forceFullSeed: true });
+        await logAudit(req, 'Reset demo data', 'System', 'demo');
+        req.flash('success_msg', 'Demo data reset successfully!');
+    } catch (err) {
+        console.error('resetDemoData Error:', err);
+        req.flash('error_msg', 'Failed to reset demo data.');
+    }
+    res.redirect('/admin');
+};
+
 exports.exportCSV = async (req, res) => {
     const type = req.params.type;
     if (type === 'users') {

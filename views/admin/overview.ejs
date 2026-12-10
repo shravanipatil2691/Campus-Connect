@@ -6,7 +6,13 @@
             <span class="badge bg-danger-subtle text-danger mb-1 fw-bold"><i class="bi bi-shield-lock me-1"></i> Admin Console</span>
             <h1 class="display-6 fw-extrabold font-heading mb-0">System Overview</h1>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <% if (typeof demoMode !== 'undefined' && demoMode && typeof isAdmin !== 'undefined' && isAdmin) { %>
+                <form action="/admin/reset-demo" method="POST" class="d-inline" onsubmit="return confirm('Reset demo accounts and sample data?');">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-arrow-counterclockwise me-1"></i> Reset Demo Data</button>
+                </form>
+            <% } %>
             <a href="/admin/health" class="btn btn-aurora-secondary btn-sm"><i class="bi bi-heart-pulse me-1"></i> Health</a>
             <a href="/admin/export/users" hx-boost="false" class="btn btn-aurora-secondary btn-sm"><i class="bi bi-download me-1"></i> Export CSV</a>
             <a href="/admin/settings" class="btn btn-aurora-soft btn-sm"><i class="bi bi-gear me-1"></i> Settings</a>

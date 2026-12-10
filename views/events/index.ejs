@@ -5,11 +5,17 @@
             <h1 class="display-5 fw-extrabold font-heading mb-1">Campus Events</h1>
             <p class="text-secondary-custom small mb-0">Hackathons, tech talks, workshops, and student fests</p>
         </div>
-        <div class="col-md-6">
-            <form action="/events" method="GET" class="d-flex gap-2">
+        <div class="col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
+            <form action="/events" method="GET" class="d-flex gap-2 flex-grow-1" style="max-width: 360px;">
+                <input type="hidden" name="tab" value="<%= currentTab %>">
                 <input type="text" name="search" class="form-control rounded-pill ps-4" placeholder="Search events..." value="<%= currentSearch %>">
                 <button type="submit" class="btn btn-aurora rounded-pill px-4"><i class="bi bi-search"></i></button>
             </form>
+            <% if (typeof isStaff !== 'undefined' && isStaff) { %>
+                <button type="button" class="btn btn-aurora btn-shine text-nowrap" data-bs-toggle="modal" data-bs-target="#addEventModal">
+                    <i class="bi bi-plus-lg me-1"></i> Add Event
+                </button>
+            <% } %>
         </div>
     </div>
 
@@ -19,49 +25,197 @@
         <a href="/events?tab=past" class="btn btn-sm <%= currentTab === 'past' ? 'btn-aurora' : 'btn-aurora-secondary' %> rounded-pill px-4">Past Events</a>
     </div>
 
-    <!-- Events Grid -->
-    <div class="row g-4 mb-4">
+    <!-- Events Grid (auto-refreshes every 15s in DEMO_MODE) -->
+    <div id="eventsGrid" class="row g-4 mb-4"
+        <% if (typeof demoMode !== 'undefined' && demoMode) { %>
+            hx-get="/events?tab=<%= currentTab %>&search=<%= encodeURIComponent(currentSearch || '') %>"
+            hx-trigger="every 15s"
+            hx-select="#eventsGrid"
+            hx-target="#eventsGrid"
+            hx-swap="outerHTML"
+        <% } %>>
         <% if (events && events.length > 0) { %>
             <% events.forEach(event => { %>
+                <% const attendeeCount = event.attendees ? event.attendees.length : 0; %>
+                <% const cap = event.capacity === 0 ? 0 : (event.capacity || 100); %>
+                <% const isFull = cap > 0 && attendeeCount >= cap; %>
+                <% const percent = cap === 0 ? 0 : Math.min(100, Math.round((attendeeCount / cap) * 100)); %>
                 <div class="col-md-6 col-lg-4">
-                    <div class="bento-card spotlight-card h-100 p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="surface-card bento-card spotlight-card h-100 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
                             <span class="badge badge-event">
                                 <i class="bi bi-calendar-event me-1"></i> <%= new Date(event.date).toLocaleDateString() %>
                             </span>
-                            <span class="small text-muted"><i class="bi bi-clock me-1"></i> <%= event.time %></span>
+                            <div class="d-flex align-items-center gap-2">
+                                <% if (isFull) { %><span class="badge badge-urgent">Full</span><% } %>
+                                <span class="small text-muted"><i class="bi bi-clock me-1"></i> <%= event.time %></span>
+                                <% if (typeof isStaff !== 'undefined' && isStaff) { %>
+                                    <div class="dropdown">
+                                        <button type="button" class="btn btn-sm btn-link text-muted p-0 border-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Event actions">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-1">
+                                            <li>
+                                                <button type="button" class="dropdown-item rounded-2 small edit-event-btn"
+                                                    data-bs-toggle="modal" data-bs-target="#editEventModal"
+                                                    data-id="<%= event._id %>"
+                                                    data-title="<%= event.title %>"
+                                                    data-description="<%= event.description %>"
+                                                    data-venue="<%= event.venue %>"
+                                                    data-date="<%= new Date(event.date).toISOString().split('T')[0] %>"
+                                                    data-time="<%= event.time %>"
+                                                    data-capacity="<%= event.capacity %>"
+                                                    data-department="<%= event.department || 'All' %>"
+                                                    data-status="<%= event.status || 'published' %>">
+                                                    <i class="bi bi-pencil me-2 text-primary"></i>Edit
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item rounded-2 small" href="/admin/events/<%= event._id %>/attendees">
+                                                    <i class="bi bi-people me-2 text-success"></i>View Attendees (<%= attendeeCount %>)
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider my-1"></li>
+                                            <li>
+                                                <form action="/admin/events/<%= event._id %>/delete" method="POST" onsubmit="return confirm('Delete this event?');">
+                                                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                    <button type="submit" class="dropdown-item rounded-2 small text-danger"><i class="bi bi-trash me-2"></i>Delete</button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                <% } %>
+                            </div>
                         </div>
 
                         <h5 class="fw-bold font-heading mb-2"><%= event.title %></h5>
-                        <p class="text-secondary-custom small mb-3 flex-grow-1"><%= event.description ? event.description.substring(0, 95) : '' %>...</p>
+                        <p class="text-secondary-custom small mb-3 flex-grow-1"><%= event.description ? event.description.substring(0, 95) : '' %><%= event.description && event.description.length > 95 ? '...' : '' %></p>
 
                         <div class="small text-secondary-custom mb-3">
                             <i class="bi bi-geo-alt me-1 text-primary"></i> <%= event.venue %>
                         </div>
 
-                        <!-- Capacity Bar -->
-                        <% const percent = Math.min(100, Math.round(((event.attendees ? event.attendees.length : 0) / (event.capacity || 100)) * 100)); %>
                         <div class="mb-3">
                             <div class="d-flex justify-content-between small text-muted mb-1">
                                 <span>Attendance</span>
-                                <span><%= event.attendees ? event.attendees.length : 0 %> / <%= event.capacity %></span>
+                                <span><%= attendeeCount %> / <%= cap === 0 ? 'Unlimited' : cap %></span>
                             </div>
-                            <div class="progress" style="height: 6px; background: var(--surface-2);">
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: <%= percent %>%;"></div>
-                            </div>
+                            <% if (cap > 0) { %>
+                                <div class="progress" style="height: 6px; background: var(--surface-2);">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: <%= percent %>%;"></div>
+                                </div>
+                            <% } %>
                         </div>
 
-                        <div class="d-flex align-items-center justify-content-between border-top pt-3">
-                            <a href="/events/<%= event._id %>" class="btn btn-aurora-soft btn-sm w-100 text-center">View Details & RSVP</a>
+                        <div class="d-flex align-items-center justify-content-between border-top pt-3 gap-2">
+                            <a href="/events/<%= event._id %>" class="btn btn-aurora-soft btn-sm flex-fill text-center">View Details & RSVP</a>
                         </div>
                     </div>
                 </div>
             <% }) %>
         <% } else { %>
-            <div class="col-12 text-center py-5 text-muted bento-card">
-                <i class="bi bi-calendar-x fs-1 d-block mb-2 text-primary opacity-50"></i>
-                No events listed in this section.
+            <div class="col-12">
+                <div class="surface-card p-5 text-center">
+                    <div class="icon-tile icon-tile-gradient rounded-circle mx-auto mb-3" style="width: 48px; height: 48px;"><i class="bi bi-calendar-x"></i></div>
+                    <h5 class="fw-bold font-heading mb-1">No events found</h5>
+                    <p class="text-secondary-custom small mb-3">There are no <%= currentTab %> events matching your filter.</p>
+                    <% if (typeof isStaff !== 'undefined' && isStaff) { %>
+                        <button type="button" class="btn btn-aurora btn-sm" data-bs-toggle="modal" data-bs-target="#addEventModal">
+                            <i class="bi bi-plus-lg me-1"></i> + Add Event
+                        </button>
+                    <% } %>
+                </div>
             </div>
         <% } %>
     </div>
 </div>
+
+<% if (typeof isStaff !== 'undefined' && isStaff) { %>
+    <!-- Add Event Modal -->
+    <div class="modal fade" id="addEventModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content surface-card border-0 p-2">
+                <form action="/admin/events" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <div class="modal-header border-bottom" style="border-color: var(--line) !important;">
+                        <h5 class="modal-title fw-bold">Add Campus Event</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body d-flex flex-column gap-3">
+                        <div><label class="form-label small fw-semibold">Title</label><input type="text" name="title" class="form-control" required></div>
+                        <div><label class="form-label small fw-semibold">Description</label><textarea name="description" class="form-control" rows="3" required></textarea></div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Date</label><input type="date" name="date" class="form-control" required></div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Time</label><input type="text" name="time" class="form-control" value="10:00 AM" required></div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Venue</label><input type="text" name="venue" class="form-control" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-3"><label class="form-label small fw-semibold">Category</label><input type="text" name="category" class="form-control" value="Workshop"></div>
+                            <div class="col-md-3"><label class="form-label small fw-semibold">Capacity (0=∞)</label><input type="number" name="capacity" class="form-control" min="0" value="100"></div>
+                            <div class="col-md-3"><label class="form-label small fw-semibold">Department</label><input type="text" name="department" class="form-control" value="All"></div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Status</label>
+                                <select name="status" class="form-select"><option value="published">Published</option><option value="draft">Draft</option></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top" style="border-color: var(--line) !important;">
+                        <button type="button" class="btn btn-aurora-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-aurora btn-sm">Save Event</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Event Modal -->
+    <div class="modal fade" id="editEventModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content surface-card border-0 p-2">
+                <form id="editEventForm" action="" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <div class="modal-header border-bottom" style="border-color: var(--line) !important;">
+                        <h5 class="modal-title fw-bold">Edit Event</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body d-flex flex-column gap-3">
+                        <div><label class="form-label small fw-semibold">Title</label><input type="text" name="title" id="editEvTitle" class="form-control" required></div>
+                        <div><label class="form-label small fw-semibold">Description</label><textarea name="description" id="editEvDesc" class="form-control" rows="3" required></textarea></div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Date</label><input type="date" name="date" id="editEvDate" class="form-control" required></div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Time</label><input type="text" name="time" id="editEvTime" class="form-control" required></div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Venue</label><input type="text" name="venue" id="editEvVenue" class="form-control" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Capacity</label><input type="number" name="capacity" id="editEvCap" class="form-control" min="0"></div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Department</label><input type="text" name="department" id="editEvDept" class="form-control"></div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Status</label>
+                                <select name="status" id="editEvStatus" class="form-select"><option value="published">Published</option><option value="draft">Draft</option></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top" style="border-color: var(--line) !important;">
+                        <button type="button" class="btn btn-aurora-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-aurora btn-sm">Update Event</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.edit-event-btn');
+            if (!btn) return;
+            document.getElementById('editEventForm').action = '/admin/events/' + btn.dataset.id + '/edit';
+            document.getElementById('editEvTitle').value = btn.dataset.title || '';
+            document.getElementById('editEvDesc').value = btn.dataset.description || '';
+            document.getElementById('editEvDate').value = btn.dataset.date || '';
+            document.getElementById('editEvTime').value = btn.dataset.time || '';
+            document.getElementById('editEvVenue').value = btn.dataset.venue || '';
+            document.getElementById('editEvCap').value = btn.dataset.capacity || '100';
+            document.getElementById('editEvDept').value = btn.dataset.department || 'All';
+            document.getElementById('editEvStatus').value = btn.dataset.status || 'published';
+        });
+    </script>
+<% } %>

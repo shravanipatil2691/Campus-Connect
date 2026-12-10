@@ -57,6 +57,7 @@ router.post('/settings', adminController.postSettings);
 
 router.get('/logs', adminController.getLogs);
 router.get('/health', adminController.getHealth);
+router.post('/reset-demo', adminController.resetDemoData);
 router.get('/export/:type', adminController.exportCSV);
 
 module.exports = router;

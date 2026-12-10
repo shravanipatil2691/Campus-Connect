@@ -28,7 +28,20 @@
                                 <div class="fw-bold"><%= post.author ? post.author.name : 'Student' %></div>
                                 <small class="text-muted"><%= new Date(post.createdAt).toLocaleDateString() %></small>
                             </div>
-                            <span class="badge bg-surface border text-primary ms-auto fw-bold"><%= post.topic %></span>
+                            <div class="ms-auto d-flex align-items-center gap-2">
+                                <% if (post.isPinned) { %><span class="badge bg-warning-subtle text-warning"><i class="bi bi-pin-angle-fill me-1"></i>Pinned</span><% } %>
+                                <span class="badge bg-surface border text-primary fw-bold"><%= post.topic %></span>
+                                <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+                                    <form action="/admin/community/<%= post._id %>/pin" method="POST" class="d-inline">
+                                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0" title="Pin/Unpin"><i class="bi bi-pin-angle"></i></button>
+                                    </form>
+                                    <form action="/admin/community/<%= post._id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this post?');">
+                                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0" title="Delete post"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                <% } %>
+                            </div>
                         </div>
 
                         <h5 class="fw-bold font-heading mb-2">

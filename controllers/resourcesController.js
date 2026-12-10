@@ -25,20 +25,27 @@ exports.getResources = async (req, res) => {
 
         const limit = 12;
         const pageNum = Math.max(1, parseInt(page, 10) || 1);
-        const [totalItems, resources] = await Promise.all([
+        const isAdmin = req.session.user && req.session.user.role === 'admin';
+        const [totalItems, resources, myUploads, pendingResources] = await Promise.all([
             Resource.countDocuments(query),
             Resource.find(query)
                 .sort(sortOption)
                 .skip((pageNum - 1) * limit)
                 .limit(limit)
                 .populate('uploadedBy', 'name department')
-                .lean()
+                .lean(),
+            Resource.find({ uploadedBy: req.session.user._id }).sort({ createdAt: -1 }).lean(),
+            isAdmin
+                ? Resource.find({ status: 'pending' }).sort({ createdAt: -1 }).populate('uploadedBy', 'name email').lean()
+                : Promise.resolve([])
         ]);
         const pagination = getPagination(pageNum, limit, totalItems);
 
         res.render('resources/index', {
             title: 'Study Hub & Resources - Campus Connect',
             resources,
+            myUploads,
+            pendingResources,
             pagination,
             currentSubject: subject || 'All',
             currentSemester: semester || 'All',

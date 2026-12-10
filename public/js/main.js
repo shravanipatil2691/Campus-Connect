@@ -210,22 +210,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('.reveal-on-scroll').forEach(el => revealObserver.observe(el));
 
-    // 6. Notification Bell Polling (every 60s) & Mark-as-read on open
+    // 6. Notification Bell Polling (10s in DEMO_MODE, 60s otherwise) & Mark-as-read on open
     const bellBtn = document.getElementById('navbarBellBtn');
     const unreadBadge = document.getElementById('navbarUnreadBadge');
+    const notifListEl = document.getElementById('navbarNotificationsList');
+    const isDemoMode = document.querySelector('meta[name="demo-mode"]')?.getAttribute('content') === 'true';
+    const pollIntervalMs = isDemoMode ? 10000 : 60000;
+
     if (bellBtn && unreadBadge) {
-        let lastUnread = unreadBadge.classList.contains('d-none') ? 0 : 1;
-        setInterval(async () => {
+        let lastUnread = parseInt(unreadBadge.textContent || '0', 10) || (unreadBadge.classList.contains('d-none') ? 0 : 1);
+
+        const renderNotifDropdown = (items) => {
+            if (!notifListEl) return;
+            if (!items || items.length === 0) {
+                notifListEl.innerHTML = 'No notifications yet. <a href="/notifications" class="fw-semibold text-primary">View All</a>';
+                return;
+            }
+            notifListEl.innerHTML = items.map((n) => `
+                <a href="${n.link || '/notifications'}" class="d-block text-start text-decoration-none p-2 rounded-3 mb-1" style="background: var(--surface-2); color: var(--text);">
+                    <div class="text-truncate fw-semibold">${n.message}</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">${new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                </a>
+            `).join('');
+        };
+
+        const pollNotifications = async () => {
             try {
                 const res = await fetch('/api/notifications');
                 if (!res.ok) return;
                 const data = await res.json();
                 if (!data.success) return;
+                renderNotifDropdown(data.notifications);
                 if (data.unreadCount > 0) {
                     unreadBadge.textContent = data.unreadCount > 9 ? '9+' : String(data.unreadCount);
                     unreadBadge.classList.remove('d-none');
-                    if (data.unreadCount > lastUnread && window.triggerBellShake) {
-                        window.triggerBellShake();
+                    if (data.unreadCount > lastUnread) {
+                        if (window.triggerBellShake) window.triggerBellShake();
+                        if (window.showToast && data.notifications && data.notifications[0]) {
+                            window.showToast(data.notifications[0].message, 'info');
+                        }
                     }
                 } else {
                     unreadBadge.classList.add('d-none');
@@ -233,7 +256,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 lastUnread = data.unreadCount;
             } catch (err) {}
-        }, 60000);
+        };
+
+        pollNotifications();
+        setInterval(pollNotifications, pollIntervalMs);
 
         bellBtn.addEventListener('click', async () => {
             if (unreadBadge.classList.contains('d-none')) return;

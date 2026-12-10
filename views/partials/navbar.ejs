@@ -59,6 +59,25 @@
                                 <li><a class="dropdown-item rounded-3 py-2" href="/contact"><i class="bi bi-envelope me-2 text-warning"></i> Contact Support</a></li>
                             </ul>
                         </div>
+
+                        <% if (typeof isStaff !== 'undefined' && isStaff) { %>
+                            <!-- Admin / Staff Dropdown -->
+                            <div class="dropdown d-inline-block">
+                                <a class="nav-link-aurora dropdown-toggle <%= cp.startsWith('/admin') ? 'active' : '' %>" href="#" data-bs-toggle="dropdown" title="Admin Console" aria-label="Admin Console">
+                                    <i class="bi bi-shield-lock text-danger"></i><span class="d-lg-none d-xl-inline">Admin</span>
+                                </a>
+                                <ul class="dropdown-menu shadow-lg border-0 rounded-4 p-2 mt-2">
+                                    <li><a class="dropdown-item rounded-3 py-2" href="/admin"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard</a></li>
+                                    <li><a class="dropdown-item rounded-3 py-2" href="/admin/notices"><i class="bi bi-megaphone me-2 text-info"></i> Notices</a></li>
+                                    <li><a class="dropdown-item rounded-3 py-2" href="/admin/events"><i class="bi bi-calendar-event me-2 text-warning"></i> Events</a></li>
+                                    <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+                                        <li><a class="dropdown-item rounded-3 py-2" href="/admin/users"><i class="bi bi-people me-2 text-success"></i> Users</a></li>
+                                        <li><a class="dropdown-item rounded-3 py-2" href="/admin/resources"><i class="bi bi-folder-check me-2 text-primary"></i> Resources</a></li>
+                                        <li><a class="dropdown-item rounded-3 py-2" href="/admin/logs"><i class="bi bi-journal-text me-2 text-secondary"></i> Activity Log</a></li>
+                                    <% } %>
+                                </ul>
+                            </div>
+                        <% } %>
                     <% } else { %>
                         <a class="nav-link-aurora <%= cp === '/' ? 'active' : '' %>" href="/" <%- cp === '/' ? 'aria-current="page"' : '' %> title="Home" aria-label="Home">
                             <i class="bi bi-house-door d-lg-inline d-xl-none"></i><span class="d-lg-none d-xl-inline">Home</span>
@@ -102,21 +121,25 @@
                                     <%= (typeof unreadCount !== 'undefined' && unreadCount > 9) ? '9+' : (typeof unreadCount !== 'undefined' ? unreadCount : 0) %>
                                 </span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2 rounded-4 mt-2" style="width: 300px;">
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2 rounded-4 mt-2" style="width: 310px;">
                                 <li class="d-flex justify-content-between align-items-center px-3 py-2">
                                     <span class="fw-bold">Notifications</span>
                                     <a href="/notifications" class="small text-primary text-decoration-none">View All</a>
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li class="text-center py-3 text-muted small">
-                                    <i class="bi bi-bell-fill fs-4 text-primary d-block mb-1"></i>
-                                    Check <a href="/notifications" class="fw-semibold text-primary">Notification Center</a> for detailed updates
+                                <li id="navbarNotificationsList" class="px-2 py-1 small text-muted text-center">
+                                    Check <a href="/notifications" class="fw-semibold text-primary">Notification Center</a> for updates
                                 </li>
                             </ul>
                         </div>
 
                         <!-- User Profile Dropdown -->
-                        <div class="dropdown ms-1">
+                        <div class="dropdown ms-1 d-flex align-items-center gap-2">
+                            <% if (user.role === 'admin') { %>
+                                <span class="badge rounded-pill badge-urgent d-none d-sm-inline-block" style="font-size: 0.68rem;">ADMIN</span>
+                            <% } else if (user.role === 'faculty') { %>
+                                <span class="badge rounded-pill badge-placement d-none d-sm-inline-block" style="font-size: 0.68rem;">FACULTY</span>
+                            <% } %>
                             <button type="button" id="profileDropdownBtn" class="btn p-0 border-0 rounded-circle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="User Profile">
                                 <div class="avatar-pill">
                                     <%= user.name ? user.name.charAt(0).toUpperCase() : 'U' %>

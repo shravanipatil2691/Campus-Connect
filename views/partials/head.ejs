@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+    <meta name="demo-mode" content="<%= (typeof demoMode !== 'undefined' && demoMode) ? 'true' : 'false' %>">
     <title><%= typeof title !== 'undefined' ? title : 'Campus Connect' %></title>
 
     <!-- Inline Theme Initialization (Prevents flash of wrong theme) -->

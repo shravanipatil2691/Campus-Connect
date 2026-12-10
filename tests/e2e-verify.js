@@ -127,12 +127,32 @@ async function runOfflineChecks() {
         'views/admin/event_attendees.ejs',
         'views/admin/resources.ejs',
         'views/admin/community.ejs',
-        'views/admin/health.ejs'
+        'views/admin/health.ejs',
+        'views/events/index.ejs',
+        'views/notices/index.ejs',
+        'views/resources/index.ejs',
+        'views/community/index.ejs',
+        'views/auth/login.ejs',
+        'views/partials/navbar.ejs'
     ];
+    const fullCtx = {
+        ...ctx,
+        isAdmin: true,
+        isStaff: true,
+        demoMode: true,
+        currentTab: 'upcoming',
+        currentSearch: '',
+        currentCategory: 'All',
+        currentSubject: 'All',
+        currentType: 'All',
+        currentSort: 'newest',
+        myUploads: [],
+        pendingResources: []
+    };
     for (const tpl of templates) {
-        await ejs.renderFile(tpl, ctx);
+        await ejs.renderFile(tpl, fullCtx);
     }
-    ok(`Rendered all ${templates.length} admin EJS templates without errors`);
+    ok(`Rendered all ${templates.length} admin + student EJS templates without errors`);
 
     console.log(`\nOffline verification complete: ${passed} checks passed.`);
 }

@@ -44,8 +44,31 @@
         </form>
     </div>
 
-    <!-- Resources Grid -->
-    <div class="row g-4 mb-4">
+    <!-- Study Hub Tabs -->
+    <ul class="nav nav-pills gap-2 mb-4" id="studyHubTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-sm btn-aurora rounded-pill px-4 active" id="tab-approved-btn" data-bs-toggle="pill" data-bs-target="#tab-approved" type="button" role="tab">
+                Approved Files (<%= resources ? resources.length : 0 %>)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="btn btn-sm btn-aurora-secondary rounded-pill px-4" id="tab-mine-btn" data-bs-toggle="pill" data-bs-target="#tab-mine" type="button" role="tab">
+                My Uploads (<%= typeof myUploads !== 'undefined' && myUploads ? myUploads.length : 0 %>)
+            </button>
+        </li>
+        <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+            <li class="nav-item" role="presentation">
+                <button class="btn btn-sm btn-outline-warning rounded-pill px-4 fw-semibold" id="tab-pending-btn" data-bs-toggle="pill" data-bs-target="#tab-pending" type="button" role="tab">
+                    Pending Approvals (<%= typeof pendingResources !== 'undefined' && pendingResources ? pendingResources.length : 0 %>)
+                </button>
+            </li>
+        <% } %>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-approved" role="tabpanel">
+            <!-- Resources Grid -->
+            <div class="row g-4 mb-4">
         <% if (resources && resources.length > 0) { %>
             <% resources.forEach(resource => { %>
                 <div class="col-md-6 col-lg-4">
@@ -67,11 +90,19 @@
                             <i class="bi bi-book me-1 text-primary"></i> <strong><%= resource.subject %></strong>
                         </div>
 
-                        <div class="d-flex justify-content-between align-items-center pt-2">
+                        <div class="d-flex justify-content-between align-items-center pt-2 gap-2">
                             <span class="small text-muted"><i class="bi bi-download me-1"></i> <%= resource.downloads %> downloads</span>
-                            <a href="/resources/<%= resource._id %>/download" class="btn btn-aurora btn-sm">
-                                <i class="bi bi-download me-1"></i> Download File
-                            </a>
+                            <div class="d-flex gap-1">
+                                <a href="/resources/<%= resource._id %>/download" hx-boost="false" class="btn btn-aurora btn-sm">
+                                    <i class="bi bi-download me-1"></i> Download
+                                </a>
+                                <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+                                    <form action="/admin/resources/<%= resource._id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this resource?');">
+                                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                <% } %>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -80,6 +111,83 @@
             <div class="col-12 text-center py-5 text-muted bento-card">
                 <i class="bi bi-folder-x fs-1 d-block mb-2 text-primary opacity-50"></i>
                 No approved study resources available in this criteria.
+            </div>
+        <% } %>
+            </div>
+        </div>
+
+        <!-- My Uploads Tab -->
+        <div class="tab-pane fade" id="tab-mine" role="tabpanel">
+            <div class="surface-card bento-card p-3">
+                <% if (typeof myUploads !== 'undefined' && myUploads && myUploads.length > 0) { %>
+                    <div class="table-responsive">
+                        <table class="table table-aurora align-middle mb-0">
+                            <thead><tr><th>Title</th><th>Subject</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody>
+                                <% myUploads.forEach(u => { %>
+                                    <tr>
+                                        <td class="fw-semibold"><%= u.title %></td>
+                                        <td class="small text-muted"><%= u.subject %> (Sem <%= u.semester %>)</td>
+                                        <td>
+                                            <span class="badge <%= u.status === 'approved' ? 'bg-success-subtle text-success' : (u.status === 'rejected' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning') %> text-capitalize"><%= u.status %></span>
+                                            <% if (u.status === 'rejected' && u.rejectionReason) { %>
+                                                <div class="small text-danger mt-1">Reason: <%= u.rejectionReason %></div>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <form action="/resources/<%= u._id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete your upload?');">
+                                                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } else { %>
+                    <div class="text-center py-4 text-muted small">You haven't uploaded any study resources yet.</div>
+                <% } %>
+            </div>
+        </div>
+
+        <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+            <!-- Pending Approvals Tab (Admin) -->
+            <div class="tab-pane fade" id="tab-pending" role="tabpanel">
+                <div class="surface-card bento-card p-3">
+                    <% if (typeof pendingResources !== 'undefined' && pendingResources && pendingResources.length > 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-aurora align-middle mb-0">
+                                <thead><tr><th>Title</th><th>Uploader</th><th>Subject</th><th>Actions</th></tr></thead>
+                                <tbody>
+                                    <% pendingResources.forEach(pr => { %>
+                                        <tr>
+                                            <td class="fw-semibold"><%= pr.title %></td>
+                                            <td class="small text-muted"><%= pr.uploadedBy ? pr.uploadedBy.name : 'Student' %></td>
+                                            <td class="small"><%= pr.subject %> (Sem <%= pr.semester %>)</td>
+                                            <td class="text-nowrap">
+                                                <% if (pr.filePath) { %>
+                                                    <a href="/resources/<%= pr._id %>/download" hx-boost="false" class="btn btn-sm btn-outline-primary rounded-pill px-2 me-1">Preview</a>
+                                                <% } %>
+                                                <form action="/admin/resources/<%= pr._id %>/approve" method="POST" class="d-inline me-1">
+                                                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                    <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">Approve</button>
+                                                </form>
+                                                <form action="/admin/resources/<%= pr._id %>/reject" method="POST" class="d-inline me-1">
+                                                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                    <input type="text" name="reason" class="form-control form-control-sm d-inline-block w-auto me-1" placeholder="Reason" style="max-width: 120px;">
+                                                    <button type="submit" class="btn btn-sm btn-warning rounded-pill px-3">Reject</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="text-center py-4 text-muted small">No pending resources awaiting approval.</div>
+                    <% } %>
+                </div>
             </div>
         <% } %>
     </div>

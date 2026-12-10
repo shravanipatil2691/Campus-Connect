@@ -76,14 +76,17 @@ const getCachedUnreadCount = async (userId) => {
 };
 
 const attachUser = async (req, res, next) => {
-    res.locals.user = req.session ? req.session.user || null : null;
+    const sessionUser = req.session ? req.session.user || null : null;
+    res.locals.user = sessionUser;
+    res.locals.isAdmin = Boolean(sessionUser && sessionUser.role === 'admin');
+    res.locals.isStaff = Boolean(sessionUser && (sessionUser.role === 'admin' || sessionUser.role === 'faculty'));
     res.locals.success_msg = req.flash('success_msg');
     res.locals.error_msg = req.flash('error_msg');
     res.locals.error = req.flash('error');
     res.locals.unreadCount = 0;
     res.locals.siteBanner = null;
     res.locals.currentPath = req.path;
-    res.locals.assetVersion = process.env.ASSET_VERSION || '7';
+    res.locals.assetVersion = process.env.ASSET_VERSION || '8';
     res.locals.demoMode = String(process.env.DEMO_MODE || '').trim().toLowerCase() === 'true';
 
     // Skip DB queries for non-GET requests, API routes, and binary file routes
@@ -93,7 +96,7 @@ const attachUser = async (req, res, next) => {
 
     try {
         const [unreadCount, siteBanner] = await Promise.all([
-            res.locals.user ? getCachedUnreadCount(res.locals.user._id) : Promise.resolve(0),
+            sessionUser ? getCachedUnreadCount(sessionUser._id) : Promise.resolve(0),
             getAnnouncementBanner()
         ]);
         res.locals.unreadCount = unreadCount;
