@@ -38,7 +38,7 @@ async function seed() {
         console.log('Creating Admin account...');
         const adminPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'adminpassword123', 10);
         const admin = await User.create({
-            name: 'System Administrator',
+            name: 'Admin',
             email: (process.env.ADMIN_EMAIL || 'admin@campusconnect.edu').toLowerCase(),
             password: adminPassword,
             role: 'admin',

@@ -4,6 +4,9 @@ const { validationResult } = require('express-validator');
 const User = require('../models/User');
 
 exports.getLogin = (req, res) => {
+    if (req.query.loggedOut === '1') {
+        res.locals.success_msg = ['You have been signed out.'];
+    }
     res.render('auth/login', { title: 'Sign In - Campus Connect' });
 };
 
@@ -15,55 +18,78 @@ exports.postLogin = async (req, res) => {
     }
 
     const { email, password, remember } = req.body;
+    const portal = req.body.portal === 'admin' ? 'admin' : 'student';
+
     try {
         const user = await User.findOne({ email: email.toLowerCase() })
             .select('name email password role course department avatar isActive isBlocked')
             .lean();
         if (!user) {
-            req.flash('error_msg', 'Invalid credentials.');
+            req.flash('error_msg', 'Invalid email or password.');
             return res.redirect('/auth/login');
         }
 
         if (!user.isActive || user.isBlocked) {
-            req.flash('error_msg', 'Your account has been blocked or deactivated. Please contact administration.');
+            req.flash('error_msg', 'Your account has been blocked. Contact admin.');
             return res.redirect('/auth/login');
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-            req.flash('error_msg', 'Invalid credentials.');
+            req.flash('error_msg', 'Invalid email or password.');
             return res.redirect('/auth/login');
         }
 
-        req.session.user = {
-            _id: user._id.toString(),
-            name: user.name,
-            email: user.email,
-            role: user.role,
-            course: user.course,
-            department: user.department,
-            avatar: user.avatar,
-            isActive: user.isActive
-        };
-
-        if (remember) {
-            req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000; // 30 days
+        // Strict Login Role Separation
+        if (portal === 'student' && (user.role === 'admin' || user.role === 'faculty')) {
+            req.flash('error_msg', 'This is an admin account. Please use the Admin sign-in.');
+            return res.redirect('/auth/login');
+        }
+        if (portal === 'admin' && user.role === 'student') {
+            req.flash('error_msg', 'This account does not have admin access.');
+            return res.redirect('/auth/login');
         }
 
-        req.flash('success_msg', `Welcome back, ${user.name}!`);
-        const redirectUrl = req.session.returnTo || (user.role === 'admin' ? '/admin' : '/dashboard');
-        delete req.session.returnTo;
+        // Safe same-origin returnTo
+        const rawReturnTo = req.session.returnTo;
+        const safeReturnTo = (typeof rawReturnTo === 'string' && rawReturnTo.startsWith('/') && !rawReturnTo.startsWith('//'))
+            ? rawReturnTo
+            : null;
 
-        // Update lastLogin in parallel with saving session
+        // Update lastLogin in parallel
         User.updateOne({ _id: user._id }, { $set: { lastLogin: new Date() } }).catch(() => {});
 
-        req.session.save((err) => {
-            if (err) {
-                console.error('Session save error:', err);
-                req.flash('error_msg', 'Could not persist your session. Please try again.');
+        // Regenerate session to prevent session fixation
+        req.session.regenerate((regenErr) => {
+            if (regenErr) {
+                console.error('Session regenerate error:', regenErr);
+                req.flash('error_msg', 'An error occurred during sign in.');
                 return res.redirect('/auth/login');
             }
-            res.redirect(redirectUrl);
+
+            req.session.userId = user._id.toString();
+            req.session.userRole = user.role;
+            req.session.user = {
+                _id: user._id.toString(),
+                role: user.role
+            };
+
+            if (remember) {
+                req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
+            }
+
+            req.flash('success_msg', `Welcome back, ${user.name}!`);
+            const defaultTarget = user.role === 'admin' ? '/admin' : '/dashboard';
+            const redirectUrl = (user.role === 'admin') ? '/admin' : (safeReturnTo || defaultTarget);
+
+            req.session.save((saveErr) => {
+                if (saveErr) {
+                    console.error('Session save error:', saveErr);
+                    req.flash('error_msg', 'Could not persist your session. Please try again.');
+                    return res.redirect('/auth/login');
+                }
+                res.redirect(redirectUrl);
+            });
         });
     } catch (err) {
         console.error('Login error:', err);
@@ -104,21 +130,23 @@ exports.postSignup = async (req, res) => {
             role: 'student'
         });
 
-        req.session.user = {
-            _id: user._id.toString(),
-            name: user.name,
-            email: user.email,
-            role: user.role,
-            course: user.course,
-            department: user.department,
-            avatar: user.avatar,
-            isActive: user.isActive
-        };
+        req.session.regenerate((regenErr) => {
+            if (regenErr) {
+                console.error('Signup session regenerate error:', regenErr);
+                return res.redirect('/auth/login');
+            }
+            req.session.userId = user._id.toString();
+            req.session.userRole = user.role;
+            req.session.user = {
+                _id: user._id.toString(),
+                role: user.role
+            };
 
-        req.flash('success_msg', 'Account created successfully! Welcome to Campus Connect.');
-        req.session.save((err) => {
-            if (err) console.error('Session save error:', err);
-            res.redirect('/dashboard');
+            req.flash('success_msg', 'Account created successfully! Welcome to Campus Connect.');
+            req.session.save((err) => {
+                if (err) console.error('Session save error:', err);
+                res.redirect('/dashboard');
+            });
         });
     } catch (err) {
         console.error('Signup error:', err);
@@ -220,11 +248,11 @@ exports.postReset = async (req, res) => {
 exports.logout = (req, res) => {
     if (!req.session) {
         res.clearCookie('connect.sid', { path: '/' });
-        return res.redirect('/auth/login');
+        return res.redirect('/auth/login?loggedOut=1');
     }
     req.session.destroy((err) => {
         if (err) console.error('Logout error:', err);
         res.clearCookie('connect.sid', { path: '/' });
-        res.redirect('/auth/login');
+        res.redirect('/auth/login?loggedOut=1');
     });
 };

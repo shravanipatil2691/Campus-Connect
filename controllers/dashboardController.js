@@ -7,7 +7,10 @@ const User = require('../models/User');
 
 exports.getDashboard = async (req, res) => {
     try {
-        const userId = req.session.user._id;
+        if (req.session && req.session.user && req.session.user.role === 'admin') {
+            return res.redirect('/admin');
+        }
+        const userId = req.session.userId || (req.session.user && req.session.user._id);
         const isAdmin = req.session.user.role === 'admin';
         const now = new Date();
         const noticeVisible = Notice.visibleQuery(req.session.user);

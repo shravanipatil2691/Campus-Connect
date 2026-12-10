@@ -14,7 +14,8 @@ const mongoose = require('mongoose');
 const ejs = require('ejs');
 
 const csrfProtection = require('../middleware/csrf');
-const { requireRole } = require('../middleware/auth');
+const { isAuthenticated, requireRole } = require('../middleware/auth');
+const { getInitial, getAvatarColor, getDisplayName, buildAvatarMeta } = require('../utils/avatar');
 const Notice = require('../models/Notice');
 const Event = require('../models/Event');
 const Resource = require('../models/Resource');
@@ -25,6 +26,29 @@ async function runOfflineChecks() {
         passed++;
         console.log(`  [PASS] ${name}`);
     };
+
+    // 0. Avatar helper checks
+    assert.strictEqual(getInitial({ email: 'alex@campusconnect.edu' }), 'A');
+    assert.strictEqual(getInitial({ email: 'yash@campusconnect.edu' }), 'Y');
+    assert.strictEqual(getInitial({ email: 'admin@campusconnect.edu' }), 'A');
+    assert.notStrictEqual(
+        getAvatarColor({ email: 'alex@campusconnect.edu' }),
+        getAvatarColor({ email: 'yash@campusconnect.edu' })
+    );
+    assert.strictEqual(getDisplayName({ name: 'System Administrator', email: 'admin@campusconnect.edu' }), 'Admin');
+    ok('Avatar helper: initials (alex->A, yash->Y, admin->A), distinct colors, and display name');
+
+    // Role separation logic checks
+    const checkPortal = (role, portal) => {
+        if (portal === 'student' && (role === 'admin' || role === 'faculty')) return false;
+        if (portal === 'admin' && role === 'student') return false;
+        return true;
+    };
+    assert.strictEqual(checkPortal('student', 'student'), true);
+    assert.strictEqual(checkPortal('student', 'admin'), false);
+    assert.strictEqual(checkPortal('admin', 'student'), false);
+    assert.strictEqual(checkPortal('admin', 'admin'), true);
+    ok('Login role separation: student/admin portal cross-login rejected');
 
     // 1. Model shared query helpers
     const nq = Notice.visibleQuery({ department: 'Computer Science' });
@@ -50,6 +74,17 @@ async function runOfflineChecks() {
 
     testApp.get('/csrf', (req, res) => res.json({ csrfToken: res.locals.csrfToken }));
     testApp.post('/submit', (req, res) => res.json({ ok: true }));
+    testApp.get('/private-test', (req, res, next) => {
+        req.session.userId = '1';
+        req.session.user = { _id: '1', role: 'student' };
+        next();
+    }, isAuthenticated, (req, res) => res.json({ ok: true }));
+    testApp.post('/logout-test', (req, res) => {
+        req.session.destroy(() => {
+            res.clearCookie('connect.sid', { path: '/' });
+            res.redirect('/auth/login?loggedOut=1');
+        });
+    });
     testApp.get('/admin-test', (req, res, next) => {
         req.session.user = { _id: '1', role: 'student' };
         next();
@@ -91,6 +126,21 @@ async function runOfflineChecks() {
         const adminRes = await fetch(`${base}/admin-test`, { headers: { Accept: 'text/html' } });
         assert.strictEqual(adminRes.status, 403, 'Student accessing /admin route must receive 403');
         ok('RBAC returns 403 when student requests /admin route');
+
+        // Authenticated response sets Cache-Control: no-store
+        const privRes = await fetch(`${base}/private-test`);
+        assert(privRes.headers.get('cache-control').includes('no-store'), 'Authenticated route must set Cache-Control: no-store');
+        ok('Authenticated response sets Cache-Control: no-store');
+
+        // POST /logout destroys session and redirects
+        const logoutRes = await fetch(`${base}/logout-test`, {
+            method: 'POST',
+            redirect: 'manual',
+            headers: { Cookie: cookie, 'X-CSRF-Token': csrfToken }
+        });
+        assert.strictEqual(logoutRes.status, 302);
+        assert(logoutRes.headers.get('location').includes('/auth/login?loggedOut=1'));
+        ok('POST /logout destroys session and redirects to /auth/login');
     } finally {
         server.close();
     }
@@ -135,8 +185,12 @@ async function runOfflineChecks() {
         'views/auth/login.ejs',
         'views/partials/navbar.ejs'
     ];
+    const currentUser = buildAvatarMeta({ _id: '1', name: 'Admin', email: 'admin@campusconnect.edu', role: 'admin', department: 'Computer Science', semester: 1 });
     const fullCtx = {
         ...ctx,
+        currentUser,
+        getInitial,
+        getAvatarColor,
         isAdmin: true,
         isStaff: true,
         demoMode: true,

@@ -1,13 +1,11 @@
+const User = require('../models/User');
 const Notification = require('../models/Notification');
 const SiteSetting = require('../models/SiteSetting');
+const { buildAvatarMeta } = require('../utils/avatar');
 
 const isAuthenticated = (req, res, next) => {
-    if (req.session && req.session.user) {
-        if (req.session.user.isActive === false || req.session.user.isBlocked === true) {
-            req.session.destroy();
-            if (req.session && typeof req.flash === 'function') req.flash('error_msg', 'Your account has been deactivated.');
-            return res.redirect('/auth/login');
-        }
+    if (req.session && (req.session.userId || req.session.user)) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
         return next();
     }
     if (req.originalUrl.startsWith('/api/')) {
@@ -39,8 +37,9 @@ const requireRole = (...roles) => (req, res, next) => {
 const isAdmin = requireRole('admin');
 
 const isGuest = (req, res, next) => {
-    if (req.session && req.session.user) {
-        return res.redirect('/dashboard');
+    if (req.session && (req.session.userId || req.session.user)) {
+        const role = req.session.userRole || (req.session.user && req.session.user.role);
+        return res.redirect(role === 'admin' ? '/admin' : '/dashboard');
     }
     next();
 };
@@ -76,27 +75,52 @@ const getCachedUnreadCount = async (userId) => {
 };
 
 const attachUser = async (req, res, next) => {
-    const sessionUser = req.session ? req.session.user || null : null;
-    res.locals.user = sessionUser;
-    res.locals.isAdmin = Boolean(sessionUser && sessionUser.role === 'admin');
-    res.locals.isStaff = Boolean(sessionUser && (sessionUser.role === 'admin' || sessionUser.role === 'faculty'));
+    const sessionUserId = req.session ? (req.session.userId || (req.session.user && req.session.user._id)) : null;
+    res.locals.user = null;
+    res.locals.currentUser = null;
+    res.locals.isAdmin = false;
+    res.locals.isStaff = false;
     res.locals.success_msg = req.flash('success_msg');
     res.locals.error_msg = req.flash('error_msg');
     res.locals.error = req.flash('error');
     res.locals.unreadCount = 0;
     res.locals.siteBanner = null;
     res.locals.currentPath = req.path;
-    res.locals.assetVersion = process.env.ASSET_VERSION || '8';
+    res.locals.assetVersion = process.env.ASSET_VERSION || '9';
     res.locals.demoMode = String(process.env.DEMO_MODE || '').trim().toLowerCase() === 'true';
-
-    // Skip DB queries for non-GET requests, API routes, and binary file routes
-    if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path.startsWith('/files/')) {
-        return next();
-    }
+    res.locals.getInitial = require('../utils/avatar').getInitial;
+    res.locals.getAvatarColor = require('../utils/avatar').getAvatarColor;
 
     try {
+        if (sessionUserId) {
+            // Re-load user from DB so role changes and blocks apply immediately
+            const dbUser = await User.findById(sessionUserId)
+                .select('name email role course department semester avatar isActive isBlocked')
+                .lean();
+
+            if (!dbUser || dbUser.isActive === false || dbUser.isBlocked === true) {
+                req.session.destroy(() => {});
+                res.clearCookie('connect.sid', { path: '/' });
+                return next();
+            }
+
+            // Prevent browser Back button from showing cached authenticated pages after logout
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+            const meta = buildAvatarMeta(dbUser);
+            req.session.user = meta;
+            res.locals.user = meta;
+            res.locals.currentUser = meta;
+            res.locals.isAdmin = meta.role === 'admin';
+            res.locals.isStaff = meta.role === 'admin' || meta.role === 'faculty';
+        }
+
+        // Skip extra DB queries on non-GET, API, and binary file routes
+        if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path.startsWith('/files/')) {
+            return next();
+        }
+
         const [unreadCount, siteBanner] = await Promise.all([
-            sessionUser ? getCachedUnreadCount(sessionUser._id) : Promise.resolve(0),
+            res.locals.currentUser ? getCachedUnreadCount(res.locals.currentUser._id) : Promise.resolve(0),
             getAnnouncementBanner()
         ]);
         res.locals.unreadCount = unreadCount;

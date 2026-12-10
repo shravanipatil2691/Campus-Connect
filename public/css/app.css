@@ -201,7 +201,85 @@ a, button, .btn {
 .navbar-glass {
   max-width: 1380px;
   width: 100%;
+  overflow: visible !important;
   transition: padding 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+/* Vanilla Profile & Notification Dropdowns */
+.cc-dropdown {
+  position: relative;
+}
+
+.cc-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-hover);
+  z-index: 1070;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 110ms ease-out, transform 110ms ease-out, visibility 110ms;
+}
+
+.cc-dropdown-menu.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.cc-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.52rem 0.72rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.cc-menu-item:hover,
+.cc-menu-item:focus-visible {
+  background: var(--surface-2);
+  color: var(--primary);
+  outline: none;
+}
+
+.cc-menu-danger {
+  color: var(--danger) !important;
+}
+
+.cc-menu-danger:hover,
+.cc-menu-danger:focus-visible {
+  background: var(--cat-urgent-bg) !important;
+  color: var(--danger) !important;
+}
+
+@media (max-width: 767.98px) {
+  .cc-dropdown-menu {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    transform: translateY(10px);
+  }
+  .cc-dropdown-menu.open {
+    transform: translateY(0);
+  }
 }
 
 .search-trigger-btn,

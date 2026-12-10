@@ -56,16 +56,20 @@
 <div class="surface-card bento-card spotlight-card mb-4 p-4">
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3">
-            <div class="avatar-pill" style="width: 54px; height: 54px; font-size: 1.4rem;">
-                <%= user && user.name ? user.name.charAt(0).toUpperCase() : 'U' %>
-            </div>
+            <% if (currentUser && currentUser.avatarUrl) { %>
+                <img src="<%= currentUser.avatarUrl %>" alt="<%= currentUser.name %>" class="avatar-pill object-fit-cover" style="width: 54px; height: 54px;">
+            <% } else { %>
+                <div class="avatar-pill" style="width: 54px; height: 54px; font-size: 1.4rem; background: <%= currentUser ? currentUser.avatarColor : '#4F46E5' %>;">
+                    <%= currentUser ? currentUser.initial : '?' %>
+                </div>
+            <% } %>
             <div>
                 <%
                     const hour = new Date().getHours();
                     let greeting = 'Good morning';
                     if (hour >= 12 && hour < 17) greeting = 'Good afternoon';
                     else if (hour >= 17) greeting = 'Good evening';
-                    const firstName = (user && user.name) ? user.name.trim().split(' ')[0] : '';
+                    const firstName = (currentUser && currentUser.name) ? currentUser.name.trim().split(' ')[0] : '';
                 %>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                     <h1 class="fw-extrabold font-heading mb-0" style="font-size: clamp(1.65rem, 2.2vw, 2rem); letter-spacing: -0.01em;">

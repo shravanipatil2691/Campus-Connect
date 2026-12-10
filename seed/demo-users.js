@@ -11,7 +11,7 @@ async function seedDemoUsers(options = {}) {
     const adminEmail = (process.env.ADMIN_EMAIL || 'admin@campusconnect.edu').toLowerCase();
     const accounts = [
         {
-            name: 'System Administrator',
+            name: 'Admin',
             email: adminEmail,
             password: process.env.ADMIN_PASSWORD || 'adminpassword123',
             role: 'admin',

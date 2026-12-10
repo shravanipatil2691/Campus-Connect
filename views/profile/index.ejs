@@ -3,9 +3,13 @@
     <div class="rounded-4 position-relative overflow-hidden mb-5 p-4 p-md-5" style="background: var(--grad-primary); color: #FFFFFF;">
         <div class="position-relative" style="z-index: 2;">
             <div class="d-flex flex-column flex-md-row align-items-center gap-4">
-                <div class="avatar-pill border border-4 border-white shadow-lg" style="width: 90px; height: 90px; font-size: 2.2rem;">
-                    <%= profile.name.charAt(0).toUpperCase() %>
-                </div>
+                <% if (profile.avatar && profile.avatar !== '/images/default-avatar.png') { %>
+                    <img src="<%= profile.avatar %>" alt="<%= profile.name %>" class="avatar-pill border border-4 border-white shadow-lg object-fit-cover" style="width: 90px; height: 90px;">
+                <% } else { %>
+                    <div class="avatar-pill border border-4 border-white shadow-lg" style="width: 90px; height: 90px; font-size: 2.2rem; background: <%= typeof getAvatarColor === 'function' ? getAvatarColor(profile) : '#4F46E5' %>;">
+                        <%= typeof getInitial === 'function' ? getInitial(profile) : profile.name.charAt(0).toUpperCase() %>
+                    </div>
+                <% } %>
                 <div class="text-center text-md-start">
                     <h1 class="display-6 fw-extrabold font-heading text-white mb-1"><%= profile.name %></h1>
                     <p class="opacity-90 mb-2"><%= profile.course %> • <%= profile.department %></p>

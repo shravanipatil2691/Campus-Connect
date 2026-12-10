@@ -27,7 +27,7 @@ exports.getFeed = async (req, res) => {
                 .sort(sortOption)
                 .skip((pageNum - 1) * limit)
                 .limit(limit)
-                .populate('author', 'name department avatar')
+                .populate('author', 'name email department avatar')
                 .populate('group', 'name')
                 .lean()
         ]);

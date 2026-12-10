@@ -284,20 +284,13 @@ document.addEventListener('DOMContentLoaded', () => {
             a.setAttribute('hx-boost', 'false');
         });
 
-        // Initialize Bootstrap tooltips & dropdowns on every load / htmx swap
-        if (window.bootstrap) {
-            if (window.bootstrap.Tooltip) {
-                document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-                    if (!window.bootstrap.Tooltip.getInstance(el)) {
-                        new window.bootstrap.Tooltip(el);
-                    }
-                });
-            }
-            if (window.bootstrap.Dropdown) {
-                document.querySelectorAll('[data-bs-toggle="dropdown"]').forEach((el) => {
-                    window.bootstrap.Dropdown.getOrCreateInstance(el);
-                });
-            }
+        // Initialize Bootstrap tooltips on icon-only nav links
+        if (window.bootstrap && window.bootstrap.Tooltip) {
+            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+                if (!window.bootstrap.Tooltip.getInstance(el)) {
+                    new window.bootstrap.Tooltip(el);
+                }
+            });
         }
 
         // Disable submit button & show spinner on POST forms
@@ -318,28 +311,63 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.initPage();
 
-    // Guaranteed dropdown toggle fallback (handles cases where Bootstrap delegation misses after swaps)
+    // Plain Vanilla JS Dropdown Controller (Profile & Bell menus, delegated for htmx safety)
+    let activeDropdown = null;
+
+    const closeAllDropdowns = (returnFocus = false) => {
+        document.querySelectorAll('.cc-dropdown-menu.open').forEach((menu) => {
+            menu.classList.remove('open');
+        });
+        document.querySelectorAll('[data-cc-dropdown-toggle]').forEach((btn) => {
+            btn.setAttribute('aria-expanded', 'false');
+        });
+        if (returnFocus && activeDropdown && activeDropdown.toggle) {
+            activeDropdown.toggle.focus();
+        }
+        activeDropdown = null;
+    };
+
     document.addEventListener('click', (e) => {
-        const toggle = e.target.closest('[data-bs-toggle="dropdown"]');
+        const toggle = e.target.closest('[data-cc-dropdown-toggle]');
         if (toggle) {
-            const parent = toggle.closest('.dropdown');
-            const menu = parent ? parent.querySelector('.dropdown-menu') : null;
+            e.preventDefault();
+            const targetId = toggle.getAttribute('data-cc-dropdown-toggle');
+            const menu = document.getElementById(targetId);
             if (!menu) return;
-            // Let Bootstrap handle if active; if menu state didn't change on next microtask, toggle it cleanly
-            const wasOpen = menu.classList.contains('show');
-            setTimeout(() => {
-                if (menu.classList.contains('show') === wasOpen) {
-                    document.querySelectorAll('.dropdown-menu.show').forEach((m) => {
-                        if (m !== menu) m.classList.remove('show');
-                    });
-                    menu.classList.toggle('show', !wasOpen);
-                    toggle.setAttribute('aria-expanded', String(!wasOpen));
-                }
-            }, 0);
+            const isOpen = menu.classList.contains('open');
+            closeAllDropdowns(false);
+            if (!isOpen) {
+                menu.classList.add('open');
+                toggle.setAttribute('aria-expanded', 'true');
+                activeDropdown = { toggle, menu };
+                const firstItem = menu.querySelector('[role="menuitem"]');
+                if (firstItem) firstItem.focus();
+            }
             return;
         }
-        if (!e.target.closest('.dropdown')) {
-            document.querySelectorAll('.dropdown-menu.show').forEach((m) => m.classList.remove('show'));
+
+        if (!e.target.closest('.cc-dropdown')) {
+            closeAllDropdowns(false);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (!activeDropdown) return;
+        const { menu } = activeDropdown;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeAllDropdowns(true);
+            return;
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
+            if (items.length === 0) return;
+            e.preventDefault();
+            const idx = items.indexOf(document.activeElement);
+            const nextIdx = e.key === 'ArrowDown'
+                ? (idx + 1) % items.length
+                : (idx - 1 + items.length) % items.length;
+            items[nextIdx].focus();
         }
     });
 
@@ -350,6 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (token) e.detail.headers['X-CSRF-Token'] = token;
     });
     document.body.addEventListener('htmx:beforeRequest', () => {
+        closeAllDropdowns(false);
         if (progressBar) {
             progressBar.style.opacity = '1';
             progressBar.style.width = '70%';
