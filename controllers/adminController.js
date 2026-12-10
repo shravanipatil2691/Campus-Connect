@@ -21,7 +21,9 @@ exports.getOverview = async (req, res) => {
             totalEventCount,
             recentUsers,
             pendingResources,
-            recentReports
+            recentReports,
+            usersByDept,
+            resourcesByMonth
         ] = await Promise.all([
             User.countDocuments({ role: 'student' }),
             Notice.countDocuments(),
@@ -29,7 +31,23 @@ exports.getOverview = async (req, res) => {
             Event.countDocuments(),
             User.find({ role: 'student' }).sort({ createdAt: -1 }).limit(5).lean(),
             Resource.find({ status: 'pending' }).populate('uploadedBy', 'name').limit(5).lean(),
-            Report.find({ status: 'open' }).populate('reportedBy', 'name').limit(5).lean()
+            Report.find({ status: 'open' }).populate('reportedBy', 'name').limit(5).lean(),
+            User.aggregate([
+                { $match: { role: 'student' } },
+                { $group: { _id: { $ifNull: ['$department', 'General'] }, count: { $sum: 1 } } },
+                { $sort: { count: -1 } },
+                { $limit: 8 }
+            ]),
+            Resource.aggregate([
+                {
+                    $group: {
+                        _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } },
+                        count: { $sum: 1 }
+                    }
+                },
+                { $sort: { '_id.year': 1, '_id.month': 1 } },
+                { $limit: 12 }
+            ])
         ]);
 
         res.render('admin/overview', {
@@ -37,7 +55,8 @@ exports.getOverview = async (req, res) => {
             stats: { studentCount, noticeCount, pendingResourceCount, totalEventCount },
             recentUsers,
             pendingResources,
-            recentReports
+            recentReports,
+            chartData: { usersByDept, resourcesByMonth }
         });
     } catch (err) {
         console.error('Admin Overview Error:', err);

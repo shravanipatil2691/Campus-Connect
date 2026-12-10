@@ -73,36 +73,88 @@
         </div>
     </div>
 
-    <!-- Hand-built SVG Charts Bento Section -->
+    <!-- Chart.js Analytics Section -->
     <div class="row g-4 mb-4">
-        <!-- SVG Line Chart: Monthly Signups (Span 7) -->
-        <div class="col-lg-7">
-            <div class="bento-card spotlight-card h-100 p-4">
+        <div class="col-lg-6">
+            <div class="surface-card bento-card spotlight-card h-100 p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h5 class="fw-extrabold font-heading mb-0">Student Growth Trend</h5>
-                        <small class="text-muted">Monthly student registrations in 2026</small>
+                        <h5 class="fw-extrabold font-heading mb-0">Users per Department</h5>
+                        <small class="text-muted">Live student distribution from MongoDB</small>
                     </div>
-                    <span class="badge bg-primary-subtle text-primary fw-bold">+42% this month</span>
+                    <span class="badge badge-academic">Students</span>
                 </div>
-                <div id="lineChartSignups" style="height: 220px; min-height: 200px;"></div>
+                <div style="height: 240px;">
+                    <canvas id="usersPerDeptChart"></canvas>
+                </div>
             </div>
         </div>
 
-        <!-- SVG Donut & Bar Charts (Span 5) -->
-        <div class="col-lg-5">
-            <div class="bento-card spotlight-card h-100 p-4">
-                <h5 class="fw-extrabold font-heading mb-3">Study Hub Content Split</h5>
-                <div id="donutChartResources" class="py-2"></div>
+        <div class="col-lg-6">
+            <div class="surface-card bento-card spotlight-card h-100 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="fw-extrabold font-heading mb-0">Resources per Month</h5>
+                        <small class="text-muted">Monthly Study Hub uploads</small>
+                    </div>
+                    <span class="badge badge-resource">Uploads</span>
+                </div>
+                <div style="height: 240px;">
+                    <canvas id="resourcesPerMonthChart"></canvas>
+                </div>
             </div>
         </div>
-    </div>
-
-    <!-- Category Notice Bar Chart -->
-    <div class="bento-card spotlight-card p-4">
-        <h5 class="fw-extrabold font-heading mb-3">Notices Breakdown by Category</h5>
-        <div id="barChartNotices"></div>
     </div>
 </div>
 
-<script src="/js/modules/charts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        var chartData = <%- JSON.stringify(typeof chartData !== 'undefined' ? chartData : { usersByDept: [], resourcesByMonth: [] }) %>;
+        var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        var deptLabels = (chartData.usersByDept || []).map(function (d) { return d._id || 'General'; });
+        var deptCounts = (chartData.usersByDept || []).map(function (d) { return d.count; });
+
+        var resLabels = (chartData.resourcesByMonth || []).map(function (r) {
+            return (monthNames[(r._id.month || 1) - 1] || 'M') + ' ' + r._id.year;
+        });
+        var resCounts = (chartData.resourcesByMonth || []).map(function (r) { return r.count; });
+
+        var deptCtx = document.getElementById('usersPerDeptChart');
+        if (deptCtx && window.Chart) {
+            new Chart(deptCtx, {
+                type: 'bar',
+                data: {
+                    labels: deptLabels.length ? deptLabels : ['No Data'],
+                    datasets: [{
+                        label: 'Students',
+                        data: deptCounts.length ? deptCounts : [0],
+                        backgroundColor: 'rgba(79, 70, 229, 0.75)',
+                        borderRadius: 8
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        var resCtx = document.getElementById('resourcesPerMonthChart');
+        if (resCtx && window.Chart) {
+            new Chart(resCtx, {
+                type: 'line',
+                data: {
+                    labels: resLabels.length ? resLabels : ['No Data'],
+                    datasets: [{
+                        label: 'Resources',
+                        data: resCounts.length ? resCounts : [0],
+                        borderColor: '#06B6D4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.15)',
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+    })();
+</script>

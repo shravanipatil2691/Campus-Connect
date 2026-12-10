@@ -19,7 +19,8 @@ exports.getDashboard = async (req, res) => {
             events,
             deadlines,
             topResources,
-            topPosts
+            topPosts,
+            myUpcomingRsvps
         ] = await Promise.all([
             User.findById(userId).lean(),
             Notification.countDocuments({ user: userId, isRead: false }),
@@ -47,6 +48,10 @@ exports.getDashboard = async (req, res) => {
                 .sort({ commentCount: -1, createdAt: -1 })
                 .limit(3)
                 .populate('author', 'name')
+                .lean(),
+            Event.find({ attendees: userId, date: { $gte: now } })
+                .sort({ date: 1 })
+                .limit(4)
                 .lean()
         ]);
 
@@ -70,6 +75,7 @@ exports.getDashboard = async (req, res) => {
             deadlines,
             topResources,
             topPosts,
+            myUpcomingRsvps,
             completionPercent,
             userProfile: currentUser
         });
