@@ -2,8 +2,6 @@
    CAMPUS CONNECT - AURORA BENTO DESIGN SYSTEM
    ================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,600;0,700;0,800;1,700&display=swap');
-
 /* --------------------------------------------------
    1. DESIGN TOKENS & CSS VARIABLES
    -------------------------------------------------- */
@@ -304,12 +302,11 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s var(--ease);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 .btn-theme-toggle:hover {
   border-color: var(--primary);
   color: var(--primary);
-  transform: rotate(20deg) scale(1.05);
 }
 
 @media (max-width: 991px) {
@@ -508,7 +505,7 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
   padding: 0.7rem 1.6rem;
   border-radius: var(--radius-pill);
   box-shadow: 0 4px 16px rgba(37,99,235,0.25);
-  transition: all 0.3s var(--ease);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -519,7 +516,6 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
 }
 
 .btn-aurora:hover {
-  transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(37,99,235,0.38);
   opacity: 0.96;
 }
@@ -532,7 +528,7 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
   font-size: 0.95rem;
   padding: 0.7rem 1.6rem;
   border-radius: var(--radius-pill);
-  transition: all 0.3s var(--ease);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -544,7 +540,6 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
   border-color: var(--primary);
   color: var(--primary) !important;
   background: var(--surface-2);
-  transform: translateY(-2px);
 }
 
 .btn-aurora-soft {
@@ -554,7 +549,7 @@ html:not([data-theme="dark"]) .d-none-light { display: none !important; }
   font-weight: 600;
   border-radius: var(--radius-pill);
   padding: 0.45rem 1.1rem;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;

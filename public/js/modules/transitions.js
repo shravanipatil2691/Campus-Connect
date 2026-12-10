@@ -19,24 +19,16 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { progressBar.style.opacity = '0'; }, 300);
     }
 
-    document.addEventListener('click', (e) => {
-        const link = e.target.closest('a');
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('a');
         if (!link) return;
 
         const href = link.getAttribute('href');
         if (!href || href.startsWith('#') || href.startsWith('javascript:') || link.target === '_blank') return;
-        if (link.hostname !== window.location.hostname) return;
+        if (link.origin !== window.location.origin || link.hasAttribute('download')) return;
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-        // Same origin navigation
-        if (document.startViewTransition) {
-            e.preventDefault();
-            triggerProgressBar();
-            document.startViewTransition(() => {
-                window.location.href = href;
-            });
-        } else {
-            triggerProgressBar();
-        }
+        triggerProgressBar();
     });
 
     window.addEventListener('pageshow', () => {
