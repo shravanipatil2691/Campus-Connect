@@ -7,6 +7,7 @@ const postSchema = new mongoose.Schema({
     group: { type: mongoose.Schema.Types.ObjectId, ref: 'Group', default: null },
     author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    isPinned: { type: Boolean, default: false },
     commentCount: { type: Number, default: 0 }
 }, { timestamps: true });
 

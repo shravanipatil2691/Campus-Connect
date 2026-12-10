@@ -6,7 +6,7 @@ const resourceSchema = new mongoose.Schema({
     subject: { type: String, required: true },
     department: { type: String, default: 'General' },
     semester: { type: Number, required: true },
-    type: { type: String, enum: ['note', 'pdf', 'ppt', 'image', 'link'], required: true },
+    type: { type: String, enum: ['note', 'pdf', 'ppt', 'image', 'link', 'Notes', 'PYQ', 'Assignment', 'Book'], required: true },
     filePath: { type: String, default: '' },
     linkUrl: { type: String, default: '' },
     originalName: { type: String, default: '' },
@@ -22,5 +22,9 @@ const resourceSchema = new mongoose.Schema({
 resourceSchema.index({ title: 'text', description: 'text', subject: 'text' });
 resourceSchema.index({ status: 1, createdAt: -1 });
 resourceSchema.index({ status: 1, subject: 1, semester: 1, type: 1 });
+
+resourceSchema.statics.approvedQuery = function () {
+    return { status: 'approved' };
+};
 
 module.exports = mongoose.model('Resource', resourceSchema);

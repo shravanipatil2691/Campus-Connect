@@ -4,7 +4,7 @@ const userSchema = new mongoose.Schema({
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true },
-    role: { type: String, enum: ['student', 'admin'], default: 'student' },
+    role: { type: String, enum: ['student', 'faculty', 'admin'], default: 'student' },
     course: { type: String, default: '' },
     department: { type: String, default: '' },
     year: { type: Number, default: 1 },
@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema({
     avatar: { type: String, default: '' },
     bio: { type: String, default: '' },
     isActive: { type: Boolean, default: true },
+    isBlocked: { type: Boolean, default: false },
     bookmarks: [{
         kind: { type: String, enum: ['Notice', 'Event', 'Resource', 'Post'] },
         item: { type: mongoose.Schema.Types.ObjectId, refPath: 'bookmarks.kind' }
