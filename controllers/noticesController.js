@@ -22,14 +22,17 @@ exports.getNotices = async (req, res) => {
         if (sort === 'oldest') sortOption = { createdAt: 1 };
 
         const limit = 9;
-        const totalItems = await Notice.countDocuments(query);
-        const pagination = getPagination(page, limit, totalItems);
-
-        const notices = await Notice.find(query)
-            .sort(sortOption)
-            .skip(pagination.skip)
-            .limit(limit)
-            .populate('author', 'name');
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const [totalItems, notices] = await Promise.all([
+            Notice.countDocuments(query),
+            Notice.find(query)
+                .sort(sortOption)
+                .skip((pageNum - 1) * limit)
+                .limit(limit)
+                .populate('author', 'name')
+                .lean()
+        ]);
+        const pagination = getPagination(pageNum, limit, totalItems);
 
         res.render('notices/index', {
             title: 'Campus Notices - Campus Connect',

@@ -95,27 +95,27 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="px-3 py-2 text-muted small fw-bold text-uppercase">Quick Navigation & Actions</div>
             <a href="/dashboard" class="command-item">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-grid-1x2 text-primary"></i> <span>Dashboard</span></div>
-                <span class="badge bg-light text-muted border">Page</span>
+                <span class="kbd-badge">Page</span>
             </a>
             <a href="/notices" class="command-item">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-megaphone text-info"></i> <span>Notices</span></div>
-                <span class="badge bg-light text-muted border">Page</span>
+                <span class="kbd-badge">Page</span>
             </a>
             <a href="/events" class="command-item">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-calendar-event text-warning"></i> <span>Events</span></div>
-                <span class="badge bg-light text-muted border">Page</span>
+                <span class="kbd-badge">Page</span>
             </a>
             <a href="/resources" class="command-item">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-folder2-open text-success"></i> <span>Study Hub</span></div>
-                <span class="badge bg-light text-muted border">Page</span>
+                <span class="kbd-badge">Page</span>
             </a>
             <a href="/community" class="command-item">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-chat-square-text text-secondary"></i> <span>Community</span></div>
-                <span class="badge bg-light text-muted border">Page</span>
+                <span class="kbd-badge">Page</span>
             </a>
             <div class="command-item" onclick="toggleTheme();">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-moon-stars text-primary"></i> <span>Toggle Dark / Light Theme</span></div>
-                <span class="badge bg-light text-muted border">Action</span>
+                <span class="kbd-badge">Action</span>
             </div>
             <a href="/auth/logout" class="command-item">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-right text-danger"></i> <span>Sign Out</span></div>

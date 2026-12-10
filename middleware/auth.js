@@ -32,6 +32,22 @@ const isGuest = (req, res, next) => {
     next();
 };
 
+let bannerCache = { value: null, expiresAt: 0 };
+const BANNER_CACHE_TTL_MS = 30 * 1000;
+
+const getAnnouncementBanner = async () => {
+    const now = Date.now();
+    if (now < bannerCache.expiresAt) {
+        return bannerCache.value;
+    }
+    const bannerSetting = await SiteSetting.findOne({ key: 'announcement' }).lean();
+    const value = (bannerSetting && bannerSetting.value && bannerSetting.value.enabled)
+        ? bannerSetting.value
+        : null;
+    bannerCache = { value, expiresAt: now + BANNER_CACHE_TTL_MS };
+    return value;
+};
+
 const attachUser = async (req, res, next) => {
     res.locals.user = req.session ? req.session.user || null : null;
     res.locals.success_msg = req.flash('success_msg');
@@ -39,19 +55,18 @@ const attachUser = async (req, res, next) => {
     res.locals.error = req.flash('error');
     res.locals.unreadCount = 0;
     res.locals.siteBanner = null;
+    res.locals.currentPath = req.path;
     res.locals.demoMode = String(process.env.DEMO_MODE || '').trim().toLowerCase() === 'true';
 
     try {
-        if (res.locals.user) {
-            res.locals.unreadCount = await Notification.countDocuments({
-                user: res.locals.user._id,
-                isRead: false
-            });
-        }
-        const bannerSetting = await SiteSetting.findOne({ key: 'announcement' });
-        if (bannerSetting && bannerSetting.value && bannerSetting.value.enabled) {
-            res.locals.siteBanner = bannerSetting.value;
-        }
+        const [unreadCount, siteBanner] = await Promise.all([
+            res.locals.user
+                ? Notification.countDocuments({ user: res.locals.user._id, isRead: false })
+                : Promise.resolve(0),
+            getAnnouncementBanner()
+        ]);
+        res.locals.unreadCount = unreadCount;
+        res.locals.siteBanner = siteBanner;
     } catch (err) {
         console.error('attachUser Middleware Error:', err);
     }

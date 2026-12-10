@@ -30,16 +30,17 @@
             <!-- Collapsible Links -->
             <div class="collapse navbar-collapse" id="navbarMain">
                 <div class="navbar-nav-container mx-auto my-2 my-lg-0">
+                    <% const cp = typeof currentPath !== 'undefined' ? currentPath : ''; %>
                     <% if (user) { %>
-                        <a class="nav-link-aurora" href="/dashboard"><i class="bi bi-grid-1x2 me-1"></i> Dashboard</a>
-                        <a class="nav-link-aurora" href="/notices"><i class="bi bi-megaphone me-1"></i> Notices</a>
-                        <a class="nav-link-aurora" href="/events"><i class="bi bi-calendar-event me-1"></i> Events</a>
-                        <a class="nav-link-aurora" href="/resources"><i class="bi bi-folder2-open me-1"></i> Study Hub</a>
-                        <a class="nav-link-aurora" href="/community"><i class="bi bi-chat-square-text me-1"></i> Community</a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/dashboard') ? 'active' : '' %>" href="/dashboard"><i class="bi bi-grid-1x2 me-1"></i> Dashboard</a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/notices') ? 'active' : '' %>" href="/notices"><i class="bi bi-megaphone me-1"></i> Notices</a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/events') ? 'active' : '' %>" href="/events"><i class="bi bi-calendar-event me-1"></i> Events</a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/resources') ? 'active' : '' %>" href="/resources"><i class="bi bi-folder2-open me-1"></i> Study Hub</a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/community') ? 'active' : '' %>" href="/community"><i class="bi bi-chat-square-text me-1"></i> Community</a>
                         
                         <!-- More Dropdown for secondary pages -->
                         <div class="dropdown d-inline-block">
-                            <a class="nav-link-aurora dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <a class="nav-link-aurora dropdown-toggle <%= (cp.startsWith('/groups') || cp === '/about' || cp === '/contact') ? 'active' : '' %>" href="#" data-bs-toggle="dropdown">
                                 <i class="bi bi-three-dots me-1"></i> More
                             </a>
                             <ul class="dropdown-menu shadow-lg border-0 rounded-4 p-2 mt-2">
@@ -49,11 +50,11 @@
                             </ul>
                         </div>
                     <% } else { %>
-                        <a class="nav-link-aurora" href="/">Home</a>
-                        <a class="nav-link-aurora" href="/notices">Notices</a>
-                        <a class="nav-link-aurora" href="/events">Events</a>
-                        <a class="nav-link-aurora" href="/about">About</a>
-                        <a class="nav-link-aurora" href="/contact">Contact</a>
+                        <a class="nav-link-aurora <%= cp === '/' ? 'active' : '' %>" href="/">Home</a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/notices') ? 'active' : '' %>" href="/notices">Notices</a>
+                        <a class="nav-link-aurora <%= cp.startsWith('/events') ? 'active' : '' %>" href="/events">Events</a>
+                        <a class="nav-link-aurora <%= cp === '/about' ? 'active' : '' %>" href="/about">About</a>
+                        <a class="nav-link-aurora <%= cp === '/contact' ? 'active' : '' %>" href="/contact">Contact</a>
                     <% } %>
                 </div>
 

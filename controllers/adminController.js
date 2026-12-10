@@ -14,14 +14,23 @@ const exportToCSV = require('../utils/csvGenerator');
 
 exports.getOverview = async (req, res) => {
     try {
-        const studentCount = await User.countDocuments({ role: 'student' });
-        const noticeCount = await Notice.countDocuments();
-        const pendingResourceCount = await Resource.countDocuments({ status: 'pending' });
-        const totalEventCount = await Event.countDocuments();
-
-        const recentUsers = await User.find({ role: 'student' }).sort({ createdAt: -1 }).limit(5);
-        const pendingResources = await Resource.find({ status: 'pending' }).populate('uploadedBy', 'name').limit(5);
-        const recentReports = await Report.find({ status: 'open' }).populate('reportedBy', 'name').limit(5);
+        const [
+            studentCount,
+            noticeCount,
+            pendingResourceCount,
+            totalEventCount,
+            recentUsers,
+            pendingResources,
+            recentReports
+        ] = await Promise.all([
+            User.countDocuments({ role: 'student' }),
+            Notice.countDocuments(),
+            Resource.countDocuments({ status: 'pending' }),
+            Event.countDocuments(),
+            User.find({ role: 'student' }).sort({ createdAt: -1 }).limit(5).lean(),
+            Resource.find({ status: 'pending' }).populate('uploadedBy', 'name').limit(5).lean(),
+            Report.find({ status: 'open' }).populate('reportedBy', 'name').limit(5).lean()
+        ]);
 
         res.render('admin/overview', {
             title: 'Admin Dashboard - Campus Connect',

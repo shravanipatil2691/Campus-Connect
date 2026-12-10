@@ -6,10 +6,12 @@ const ContactMessage = require('../models/ContactMessage');
 
 exports.getLanding = async (req, res) => {
     try {
-        const studentCount = await User.countDocuments({ role: 'student' });
-        const noticeCount = await Notice.countDocuments();
-        const resourceCount = await Resource.countDocuments({ status: 'approved' });
-        const eventCount = await Event.countDocuments();
+        const [studentCount, noticeCount, resourceCount, eventCount] = await Promise.all([
+            User.countDocuments({ role: 'student' }),
+            Notice.countDocuments(),
+            Resource.countDocuments({ status: 'approved' }),
+            Event.countDocuments()
+        ]);
 
         res.render('public/landing', {
             title: 'Campus Connect - Your Campus, All In One Place',
