@@ -1,121 +1,97 @@
-# Campus-Connect
+# Campus Connect
 
-Campus Connect is a full-stack student collaboration and campus information platform. It provides a centralized hub for students to access campus notices, upcoming events, study materials, and peer interaction, while offering administrators comprehensive content and user management capabilities.
+Campus Connect is a full-stack student collaboration and campus information portal built with Node.js, Express, EJS, MongoDB/Mongoose, and Bootstrap 5. It centralizes academic notices, campus events with RSVP & `.ics` export, peer-shared study materials, community discussions, and an admin console.
 
-## Tech Stack
+## Features
 
-- **Frontend:** HTML5, CSS3, Bootstrap 5, Vanilla JavaScript
-- **Templating:** EJS with partials
-- **Backend:** Node.js, Express.js
-- **Database:** MongoDB with Mongoose
+- **Authentication & Security:** `bcrypt` password hashing, `express-session` with `connect-mongo` session store, `helmet` security headers, `express-rate-limit` on `/auth/login` and `/auth/signup`, session-backed CSRF tokens on all POST forms/AJAX calls, and `express-validator` input validation.
+- **Official Notices:** Categories (`Academic`, `Exam`, `Event`, `Placement`, `General`), `Urgent` and `Pinned` flags, search, filter, pagination, and audit tracking (`updatedBy`).
+- **Campus Events:** Capacity tracking, idempotent RSVP / cancel RSVP, Upcoming/Past tabs, `.ics` calendar export, and admin CSV attendee export.
+- **Study Hub (`/resources` & `/study-hub`):** Filterable notes/PYQs/PPTs/links by semester, subject, and type; download counter; bookmarking; admin approval workflow; Vercel-ready uploads via MongoDB GridFS (`/files/:id`, max 10 MB, PDF/DOCX/PPTX/PNG/JPG) with optional local-disk fallback.
+- **Community & Study Groups:** Categorized posts (`Doubt`, `Discussion`, `Study-group`), likes, flat comments, join/leave study groups, and moderation.
+- **Live Notifications & Global Search:** Navbar bell polling (`GET /api/notifications` every 60s), mark-as-read on open, and `/` or `Ctrl+K` global search modal (`GET /api/search`).
+- **Admin Console:** Chart.js analytics (Users per Department, Resources per Month), user block/unblock & CSV export, resource moderation, and site announcement banner settings.
+- **Design System & Motion:** Light/Dark theme tokens (`public/css/tokens.css`, `public/css/app.css`) with zero-flash theme persistence and `prefers-reduced-motion` support (`public/js/motion.js`).
 
-## Prerequisites
+## Screenshots
 
-- Node.js (v14 or higher recommended)
-- MongoDB (running locally or a remote cluster)
+- `[Landing Page - Light/Dark]` *(Add screenshot)*
+- `[Student Dashboard]` *(Add screenshot)*
+- `[Study Hub & Notices]` *(Add screenshot)*
+- `[Admin Analytics Console]` *(Add screenshot)*
 
-## Setup and Installation
+## Setup & Installation
 
-1. **Clone the repository (or navigate to the project folder):**
-   ```bash
-   cd "Campus Connect"
-   ```
-
-2. **Install dependencies:**
+1. **Install dependencies:**
    ```bash
    npm install
    ```
 
-3. **Configure Environment Variables:**
-   Copy the example environment file and update the values as needed.
+2. **Configure environment variables:**
    ```bash
    cp .env.example .env
    ```
+   Variables:
+   - `PORT`: Server port (default `3000`)
+   - `MONGODB_URI`: MongoDB connection string
+   - `SESSION_SECRET`: Secret key for `express-session`
+   - `ADMIN_EMAIL` / `ADMIN_PASSWORD`: Admin account used by seeders
+   - `DEMO_MODE`: Set to `true` only on demo environments to auto-seed demo accounts
+   - `USE_LOCAL_UPLOADS`: Set to `true` for local disk uploads in development (`false` uses MongoDB GridFS)
 
-   **Required `.env` Variables:**
-   ```env
-   PORT=3000
-   MONGODB_URI=mongodb://127.0.0.1:27017/campus_connect
-   SESSION_SECRET=your_super_secret_session_key
-   ADMIN_EMAIL=admin@campusconnect.edu
-   ADMIN_PASSWORD=adminpassword123
+3. **Seed the database:**
+   ```bash
+   npm run seed
+   ```
+   *(Seeds 15 students across 3 departments, 15 notices, 10 events, 25 resources, 12 community posts with comments, and 5 study groups.)*
+
+4. **Run the application:**
+   ```bash
+   npm run dev   # Development (nodemon)
+   npm start     # Production
    ```
 
-## Seeding the Database
+## Demo Mode
 
-To populate the application with sample data (users, admin, notices, events, resources, posts), run the seed script before starting the server:
+For demo deployments, set `DEMO_MODE=true` (or run `npm run seed:demo`) against a dedicated demo database. This creates/resets the demo student (`alex@campusconnect.edu`) and admin (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) accounts. Keep `DEMO_MODE=false` in production.
 
-```bash
-npm run seed
-```
+## Deploying to Vercel
 
-### Default Admin Login (created via seed)
-- **Email:** `admin@campusconnect.edu` (or whatever is set in `.env`)
-- **Password:** `adminpassword123` (or whatever is set in `.env`)
-
-### Demo accounts
-
-The demo accounts are not created automatically unless `DEMO_MODE=true`. To add or reset them in the database configured by `MONGODB_URI` without clearing other collections, run:
-
-```bash
-npm run seed:demo
-```
-
-- **Admin:** `admin@campusconnect.edu` / `adminpassword123` (email/password can be overridden with `ADMIN_EMAIL` and `ADMIN_PASSWORD`)
-- **Student:** `alex@campusconnect.edu` / `password123`
-
-Seeding creates or resets these two accounts and their passwords. Only use it with a dedicated demo database; anyone with the admin demo credentials can make admin changes in that database.
-
-### Deploying to Vercel
-
-Set `MONGODB_URI` to a dedicated demo database and set `SESSION_SECRET` in the Vercel project’s Environment Variables. Set `DEMO_MODE=true` to create or reset the demo accounts automatically when the deployed app first connects to MongoDB. To use the listed admin credentials, set `ADMIN_EMAIL=admin@campusconnect.edu` and `ADMIN_PASSWORD=adminpassword123`; use a different admin password if preferred. The student credentials are `alex@campusconnect.edu` / `password123`.
-
-Do not enable `DEMO_MODE` on a database containing real user data. Disable it for production. Do not run `npm run seed` against a database with data you need to keep; it clears and repopulates the collections.
-
-## Running the Application
-
-**Development Mode** (with nodemon):
-```bash
-npm run dev
-```
-
-**Production Mode**:
-```bash
-npm start
-```
-
-The application will be accessible at `http://localhost:3000`.
+1. Push the repository to GitHub and import it in Vercel.
+2. [vercel.json](vercel.json) routes all requests through [api/index.js](api/index.js) and bundles `views/` and `public/`.
+3. Set `MONGODB_URI`, `SESSION_SECRET`, and (for demo deployments) `DEMO_MODE=true` in Vercel **Environment Variables**, then deploy.
 
 ## Route Table
 
 | Route | Method | Access | Description |
 | --- | --- | --- | --- |
-| `/` | GET | Public | Landing page |
-| `/about` | GET | Public | About the platform |
-| `/auth/login` | GET/POST | Guest | User login |
-| `/auth/signup` | GET/POST | Guest | Student registration |
-| `/auth/logout` | POST | Authenticated | User logout |
-| `/dashboard` | GET | Student | Student dashboard overview |
-| `/notices` | GET | Student | View all campus notices |
-| `/notices/:id` | GET | Student | Notice details |
-| `/events` | GET | Student | View upcoming & past events |
-| `/events/:id` | GET | Student | Event details & RSVP |
-| `/study-hub` | GET | Student | Browse uploaded study resources |
-| `/study-hub/upload` | POST | Student | Upload a new resource |
-| `/community` | GET | Student | Community posts and study groups |
-| `/profile` | GET/POST | Authenticated | Manage user profile & settings |
-| `/admin` | GET | Admin | Admin panel overview |
-| `/admin/users` | GET/POST | Admin | Manage users (block/role change) |
-| `/admin/notices` | GET/POST | Admin | Manage notices (CRUD) |
-| `/admin/events` | GET/POST | Admin | Manage events (CRUD) |
-| `/admin/resources` | GET/POST | Admin | Approve/Reject uploaded resources |
+| `/` | GET | Public | Landing page with live DB stats & previews |
+| `/about`, `/contact` | GET/POST | Public | Platform info & contact form |
+| `/files/:id` | GET | Public | Stream uploaded files/avatars from GridFS |
+| `/auth/*` | GET/POST | Guest/Auth | Login, signup, forgot/reset password, logout |
+| `/dashboard` | GET | Authenticated | Student dashboard (stats, notices, RSVPs, resources) |
+| `/notices`, `/notices/:id` | GET | Authenticated | Notices list & detail |
+| `/events`, `/events/:id` | GET | Authenticated | Events list, detail, `.ics` export |
+| `/resources`, `/study-hub` | GET/POST | Authenticated | Study Hub browse, upload, download |
+| `/community`, `/groups` | GET/POST | Authenticated | Forum posts, comments, study groups |
+| `/profile` | GET/POST | Authenticated | Profile, avatar upload, password, RSVPs/bookmarks |
+| `/api/search` | GET | Authenticated | Global debounced search (notices, events, resources) |
+| `/api/notifications` | GET/POST | Authenticated | Unread count polling & mark-as-read |
+| `/admin/*` | GET/POST | Admin | Analytics, user/notice/event/resource moderation, CSV export |
 
-## Project Structure
+## ER-Style Model Summary
 
-- `models/`: Mongoose schemas.
-- `controllers/`: Request handling logic.
-- `routes/`: Express route definitions.
-- `views/`: EJS templates and partials.
-- `public/`: Static files (CSS, JS, images, uploads).
-- `middleware/`: Authentication and error handling.
+- **User** (`name`, `email`, `password`, `role`, `department`, `year`, `semester`, `avatar`, `bookmarks[]`, `isActive`)
+- **Notice** (`title`, `description`, `category`, `isPinned`, `isUrgent`, `deadline`, `author -> User`, `updatedBy -> User`)
+- **Event** (`title`, `description`, `category`, `date`, `time`, `venue`, `capacity`, `attendees[] -> User`, `author -> User`)
+- **Resource** (`title`, `subject`, `department`, `semester`, `type`, `filePath`, `status`, `uploadedBy -> User`, `downloads`)
+- **Post** (`title`, `content`, `topic`, `group -> Group`, `author -> User`, `likes[] -> User`, `commentCount`)
+- **Comment** (`post -> Post`, `author -> User`, `content`)
+- **Group** (`name`, `description`, `members[] -> User`, `createdBy -> User`)
+- **Notification** (`user -> User`, `type`, `message`, `link`, `isRead`)
 
+## Future Scope
+
+- Email alerts for urgent notices and password resets (SMTP / Resend)
+- Progressive Web App (PWA) offline caching & push notifications
+- Real-time study group chat
